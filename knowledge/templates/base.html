@@ -4,18 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ page_title }} — {{ site_title }}</title>
-  <link rel="icon" type="image/png" href="{{ root_prefix }}static/icons/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="{{ root_prefix }}icons/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ root_prefix }}static/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ root_prefix }}static/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="{{ root_prefix }}static/css/ordnance.css">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="{{ root_prefix }}index.html">
-        <img src="{{ root_prefix }}static/icons/favicon-48.png" alt="OrdnanceOS 1776 Emblem">
-        <span>
-          OrdnanceOS Doctrine
-          <span class="brand-sub">TIER-0 AIR-GAPPED KNOWLEDGE BASE · v{{ version }}</span>
-        </span>
+      <a class="brand" href="{{ root_prefix }}index.html" aria-label="Ordnance Knowledge Dashboard">
+        <picture>
+          {% if has_logo_webp %}
+          <source srcset="{{ root_prefix }}static/img/ordnance-knowledge-logo.webp" type="image/webp">
+          {% endif %}
+          <img class="brand-logo"
+               src="{{ root_prefix }}static/img/ordnance-knowledge-logo.png"
+               srcset="{{ root_prefix }}static/img/ordnance-knowledge-logo.png 1x, {{ root_prefix }}static/img/ordnance-knowledge-logo@2x.png 2x"
+               height="44"
+               alt="Ordnance Knowledge">
+        </picture>
+        <span class="brand-sub">TIER-0 AIR-GAPPED DOCTRINE · v{{ version }}</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a class="nav-link" href="{{ root_prefix }}index.html">Dashboard</a>

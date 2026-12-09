@@ -245,5 +245,75 @@ class TestRenderedKnowledgeSite(unittest.TestCase):
             self.assertIn(term.lower(), joined.lower(), f"Missing mandatory search term: {term}")
 
 
+class TestBrandingAssetsAndDesktopEntry(unittest.TestCase):
+    @staticmethod
+    def _png_dimensions(path: Path) -> tuple[int, int, int]:
+        import struct
+
+        data = path.read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Not a valid PNG: {path}"
+        w, h, _bd, color_type = struct.unpack(">IIBB", data[16:26])
+        return w, h, color_type
+
+    def test_required_favicons_logos_and_hicolor_icons(self):
+        fav48 = REPO_ROOT / "knowledge/static/icons/favicon-48.png"
+        fav32 = REPO_ROOT / "knowledge/static/icons/favicon-32.png"
+        apple = REPO_ROOT / "knowledge/static/icons/apple-touch-icon.png"
+        self.assertEqual(self._png_dimensions(fav48), (48, 48, 6))
+        self.assertEqual(self._png_dimensions(fav32), (32, 32, 6))
+        self.assertEqual(self._png_dimensions(apple), (180, 180, 6))
+
+        logo48 = REPO_ROOT / "knowledge/static/img/ordnance-knowledge-logo.png"
+        logo96 = REPO_ROOT / "knowledge/static/img/ordnance-knowledge-logo@2x.png"
+        self.assertEqual(self._png_dimensions(logo48)[1], 48)
+        self.assertEqual(self._png_dimensions(logo96)[1], 96)
+
+        pkg = REPO_ROOT / "packages/ordnance-knowledge"
+        for sz in (16, 24, 32, 48, 64, 128, 256, 512):
+            icon_p = pkg / f"usr/share/icons/hicolor/{sz}x{sz}/apps/ordnance-knowledge.png"
+            self.assertTrue(icon_p.is_file(), f"Missing hicolor icon: {icon_p}")
+            self.assertEqual(self._png_dimensions(icon_p), (sz, sz, 6))
+
+        cc_logo = pkg / "usr/share/ordnance/static/ordnance-knowledge-logo.png"
+        self.assertTrue(cc_logo.is_file())
+        self.assertEqual(self._png_dimensions(cc_logo)[2], 6)
+
+    def test_desktop_entry_spec_and_control_center_descriptor(self):
+        import configparser
+        import knowledge_panel
+
+        desktop_path = REPO_ROOT / "packages/ordnance-knowledge/usr/share/applications/ordnance-knowledge.desktop"
+        self.assertTrue(desktop_path.is_file())
+        cp = configparser.ConfigParser(interpolation=None)
+        cp.optionxform = str
+        cp.read(desktop_path, encoding="utf-8")
+        self.assertIn("Desktop Entry", cp)
+        entry = cp["Desktop Entry"]
+        self.assertEqual(entry["Version"], "1.0")
+        self.assertEqual(entry["Type"], "Application")
+        self.assertEqual(entry["Name"], "Ordnance Knowledge")
+        self.assertEqual(entry["Icon"], "ordnance-knowledge")
+        self.assertEqual(entry["Categories"], "Utility;Education;Network;")
+        self.assertIn("127.0.0.1:8088", entry["Exec"])
+
+        tab = knowledge_panel.get_tab_descriptor()
+        self.assertEqual(tab["icon_name"], "ordnance-knowledge")
+        self.assertTrue(Path(tab["logo_path"]).is_file())
+
+    def test_redlight_brand_filter_present_in_css(self):
+        expected_filter = (
+            "brightness(0) saturate(100%) invert(14%) sepia(95%) "
+            "saturate(6500%) hue-rotate(358deg) brightness(80%) contrast(115%)"
+        )
+        for css_path in (
+            REPO_ROOT / "knowledge/static/css/ordnance.css",
+            REPO_ROOT / "packages/ordnance-knowledge/usr/share/ordnance/static/redlight.css",
+        ):
+            txt = css_path.read_text(encoding="utf-8")
+            self.assertIn(".brand-logo", txt)
+            self.assertIn(".brand-icon", txt)
+            self.assertIn(expected_filter, txt)
+
+
 if __name__ == "__main__":
     unittest.main()

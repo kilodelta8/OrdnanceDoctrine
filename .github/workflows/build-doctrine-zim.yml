@@ -3,6 +3,7 @@ name: Build OrdnanceOS Doctrine ZIM & Knowledge Package
 on:
   push:
     paths:
+      - "assets/**"
       - "knowledge/**"
       - "packages/ordnance-knowledge/**"
       - "ordnancefile/**"
@@ -14,6 +15,7 @@ on:
       - "v*"
   pull_request:
     paths:
+      - "assets/**"
       - "knowledge/**"
       - "packages/ordnance-knowledge/**"
       - "ordnancefile/**"
@@ -47,6 +49,10 @@ jobs:
             zim-tools \
             kiwix-tools \
             libxml2-utils \
+            imagemagick \
+            webp \
+            optipng \
+            pngquant \
             python3 \
             python3-pip \
             python3-venv
@@ -56,6 +62,12 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
           .venv/bin/pip install -r knowledge/requirements.txt
+
+      - name: Build & verify branding assets (favicon-48, logos, hicolor icons)
+        run: |
+          make -C knowledge PYTHON="${PWD}/.venv/bin/python" assets
+          file knowledge/static/icons/favicon-48.png | grep -q "48 x 48"
+          test -f knowledge/static/img/ordnance-knowledge-logo.webp
 
       - name: Fetch sources, build core ZIM, and run verification gates
         env:
@@ -124,12 +136,13 @@ jobs:
           name: ordnance-doctrine-zim
           path: /tmp/zim-artifacts
 
-      - name: Install Debian packaging, systemd, nginx, and C++20 tools
+      - name: Install Debian packaging, systemd, nginx, desktop-file-utils, and C++20 tools
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             debhelper \
             dpkg-dev \
+            desktop-file-utils \
             kiwix-tools \
             libxml2-utils \
             nginx \
@@ -137,6 +150,10 @@ jobs:
             g++ \
             cmake \
             python3
+
+      - name: Gate 7C — Validate ordnance-knowledge.desktop entry
+        run: |
+          desktop-file-validate packages/ordnance-knowledge/usr/share/applications/ordnance-knowledge.desktop
 
       - name: Gate 6 — Build ordnance-knowledge Debian package
         run: |

@@ -1,11 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
 <section aria-labelledby="quick-launch-heading">
-  <h1 id="quick-launch-heading">Field Doctrine &amp; Civil Defense Dashboard</h1>
-  <p class="card-desc">
-    Immediate offline access to NIMS/ICS, AUXCOMM, DSCA / State Defense Force authorities, Tactical Signal &amp; HF/CW charts,
-    Land Navigation (MGRS), and Field Trauma / Survival doctrine. Use Kiwix full-text search above for instant lookup across all documents.
-  </p>
+  <div class="hero-brand">
+    <picture>
+      {% if has_logo_webp %}
+      <source srcset="static/img/ordnance-knowledge-logo.webp" type="image/webp">
+      {% endif %}
+      <img class="brand-logo hero-logo"
+           src="static/img/ordnance-knowledge-logo.png"
+           srcset="static/img/ordnance-knowledge-logo.png 1x, static/img/ordnance-knowledge-logo@2x.png 2x"
+           height="56"
+           alt="Ordnance Knowledge">
+    </picture>
+    <div>
+      <h1 id="quick-launch-heading" style="margin:0 0 0.25rem;">Field Doctrine &amp; Civil Defense Dashboard</h1>
+      <p class="card-desc">
+        Immediate offline access to NIMS/ICS, AUXCOMM, DSCA / State Defense Force authorities, Tactical Signal &amp; HF/CW charts,
+        Land Navigation (MGRS), and Field Trauma / Survival doctrine. Use Kiwix full-text search above for instant lookup across all documents.
+      </p>
+    </div>
+  </div>
 
   <div class="grid">
     <article class="card">

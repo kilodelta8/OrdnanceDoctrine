@@ -2,6 +2,7 @@
 """ordnance-control-center — Knowledge / Doctrine GTK4/Libadwaita UI Panel.
 
 Displays:
+  - Official Ordnance Knowledge branding logo in the tab header & `ordnance-knowledge` sidebar/tab icon
   - Active ZIM inventory (Tier 0 / Tier 1 / Tier 2 / USB badges, file size, SHA-256 status)
   - "Reindex & Mount USB ZIMs" button invoking /usr/local/bin/ordnance-kiwix-reindex
   - Quick-launch buttons for ICS Forms, AUXCOMM FOG, HF/CW/EAM Charts, and WikiMed
@@ -11,6 +12,7 @@ Displays:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import threading
 import webbrowser
@@ -19,11 +21,75 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from knowledge_backend import KnowledgeInventoryService  # noqa: E402
 
+TAB_ID = "knowledge"
+TAB_TITLE = "Knowledge / Doctrine"
+TAB_ICON_NAME = "ordnance-knowledge"
+
+
+def resolve_brand_logo_path() -> Path | None:
+    """Resolve the installed Control Center logo, falling back to repo-local build assets."""
+    repo_root = Path(__file__).resolve().parent.parent
+    candidates = [
+        Path(os.environ.get("ORDNANCE_BRAND_LOGO", "/usr/share/ordnance/static/ordnance-knowledge-logo.png")),
+        repo_root / "packages" / "ordnance-knowledge" / "usr" / "share" / "ordnance" / "static" / "ordnance-knowledge-logo.png",
+        repo_root / "knowledge" / "static" / "img" / "ordnance-knowledge-logo@2x.png",
+        repo_root / "knowledge" / "static" / "img" / "ordnance-knowledge-logo.png",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
+def resolve_brand_icon_path() -> Path | None:
+    """Fallback icon PNG path when running outside an installed hicolor icon theme."""
+    repo_root = Path(__file__).resolve().parent.parent
+    candidates = [
+        Path("/usr/share/icons/hicolor/48x48/apps/ordnance-knowledge.png"),
+        repo_root / "packages" / "ordnance-knowledge" / "usr" / "share" / "icons" / "hicolor" / "48x48" / "apps" / "ordnance-knowledge.png",
+        repo_root / "knowledge" / "static" / "icons" / "favicon-48.png",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
+
+
+def get_tab_descriptor() -> dict:
+    """Metadata consumed by ordnance-control-center's sidebar/tab strip registry."""
+    logo = resolve_brand_logo_path()
+    icon = resolve_brand_icon_path()
+    return {
+        "id": TAB_ID,
+        "title": TAB_TITLE,
+        "icon_name": TAB_ICON_NAME,
+        "icon_fallback_path": str(icon) if icon else "",
+        "logo_path": str(logo) if logo else "",
+    }
+
 
 def open_local_url(url: str) -> None:
     if not url.startswith("http://127.0.0.1:8088"):
         raise ValueError(f"Refusing non-loopback quick-launch URL: {url}")
     webbrowser.open(url)
+
+
+def build_sidebar_tab_row():
+    """Build the sidebar/tab strip entry using the `ordnance-knowledge` hicolor icon."""
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+
+    row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    icon_img = Gtk.Image.new_from_icon_name(TAB_ICON_NAME)
+    icon_img.set_pixel_size(24)
+    icon_img.add_css_class("brand-icon")
+    lbl = Gtk.Label(label=TAB_TITLE)
+    lbl.set_xalign(0.0)
+    row_box.append(icon_img)
+    row_box.append(lbl)
+    return row_box
 
 
 def build_gtk_panel(service: KnowledgeInventoryService):
@@ -39,9 +105,22 @@ def build_gtk_panel(service: KnowledgeInventoryService):
     root.set_margin_start(16)
     root.set_margin_end(16)
 
-    # Header bar row
+    # Header bar row with official Ordnance Knowledge logo
     header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-    title = Gtk.Label(label="Knowledge / Doctrine Archive")
+    logo_path = resolve_brand_logo_path()
+    if logo_path is not None:
+        logo_pic = Gtk.Picture.new_for_filename(str(logo_path))
+        logo_pic.set_size_request(140, 48)
+        logo_pic.set_can_shrink(True)
+        logo_pic.add_css_class("brand-logo")
+        header_box.append(logo_pic)
+    else:
+        icon_img = Gtk.Image.new_from_icon_name(TAB_ICON_NAME)
+        icon_img.set_pixel_size(40)
+        icon_img.add_css_class("brand-icon")
+        header_box.append(icon_img)
+
+    title = Gtk.Label(label=TAB_TITLE)
     title.set_xalign(0.0)
     title.set_hexpand(True)
     title.add_css_class("title-2")
@@ -160,13 +239,18 @@ def build_gtk_panel(service: KnowledgeInventoryService):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="OrdnanceOS Control Center — Knowledge / Doctrine View")
-    parser.add_argument("--json", action="store_true", help="Output inventory & quick-launch state as JSON (headless)")
+    parser.add_argument("--tab", default=TAB_ID, help="Target Control Center tab (default: knowledge)")
+    parser.add_argument("--json", action="store_true", help="Output inventory, branding & quick-launch state as JSON")
     parser.add_argument("--verify-sha", action="store_true", help="Compute SHA-256 digests when outputting JSON")
     args = parser.parse_args()
 
     service = KnowledgeInventoryService()
     if args.json:
-        print(service.snapshot_json(compute_sha256=args.verify_sha))
+        import json
+
+        payload = json.loads(service.snapshot_json(compute_sha256=args.verify_sha))
+        payload["tab"] = get_tab_descriptor()
+        print(json.dumps(payload, indent=2))
         return 0
 
     import gi
@@ -178,7 +262,8 @@ def main() -> int:
 
     def on_activate(application):
         win = Gtk.ApplicationWindow(application=application, title="OrdnanceOS Control Center — Knowledge / Doctrine")
-        win.set_default_size(900, 620)
+        win.set_icon_name(TAB_ICON_NAME)
+        win.set_default_size(940, 640)
         win.set_child(build_gtk_panel(service))
         win.present()
 

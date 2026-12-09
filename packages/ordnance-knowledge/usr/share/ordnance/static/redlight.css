@@ -78,6 +78,13 @@ figure img {
   background-color: #000000 !important;
 }
 
+/* Shift olive drab OrdnanceOS brand assets cleanly to pure #b30000 red */
+.brand-logo,
+.brand-icon {
+  filter: brightness(0) saturate(100%) invert(14%) sepia(95%) saturate(6500%) hue-rotate(358deg) brightness(80%) contrast(115%) !important;
+  background-color: transparent !important;
+}
+
 ::selection {
   background: #660000 !important;
   color: #000000 !important;

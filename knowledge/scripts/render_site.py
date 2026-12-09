@@ -221,21 +221,28 @@ class SiteRenderer:
             f'<a class="nav-link" href="{rp}categories/{c["id"]}.html">{html.escape(c["short_title"])}</a>'
             for c in ctx["categories"]
         )
+        webp_src = (
+            f'<source srcset="{rp}static/img/ordnance-knowledge-logo.webp" type="image/webp">'
+            if ctx.get("has_logo_webp")
+            else ""
+        )
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(ctx["page_title"])} — {html.escape(ctx["site_title"])}</title>
-  <link rel="icon" type="image/png" href="{rp}static/icons/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="{rp}icons/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="{rp}static/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="{rp}static/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="{rp}static/css/ordnance.css">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="{rp}index.html">
-        <img src="{rp}static/icons/favicon-48.png" alt="OrdnanceOS 1776 Emblem">
-        <span>OrdnanceOS Doctrine<span class="brand-sub">TIER-0 AIR-GAPPED KNOWLEDGE BASE · v{html.escape(ctx["version"])}</span></span>
+      <a class="brand" href="{rp}index.html" aria-label="Ordnance Knowledge Dashboard">
+        <picture>{webp_src}<img class="brand-logo" src="{rp}static/img/ordnance-knowledge-logo.png" srcset="{rp}static/img/ordnance-knowledge-logo.png 1x, {rp}static/img/ordnance-knowledge-logo@2x.png 2x" height="44" alt="Ordnance Knowledge"></picture>
+        <span class="brand-sub">TIER-0 AIR-GAPPED DOCTRINE · v{html.escape(ctx["version"])}</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a class="nav-link" href="{rp}index.html">Dashboard</a>
@@ -287,9 +294,19 @@ class SiteRenderer:
                     f'{html.escape(cat["title"])}</a><span class="badge">{cat["doc_count"]} DOCS</span></h3>'
                     f'<p class="card-desc">{html.escape(cat["description"])}</p><ul class="card-links">{doc_links}</ul></article>'
                 )
+            webp_hero = (
+                '<source srcset="static/img/ordnance-knowledge-logo.webp" type="image/webp">'
+                if ctx.get("has_logo_webp")
+                else ""
+            )
             body = f"""<section>
-              <h1>Field Doctrine &amp; Civil Defense Dashboard</h1>
-              <p class="card-desc">Immediate offline access to NIMS/ICS, AUXCOMM, DSCA / State Defense Force authorities, Tactical Signal &amp; HF/CW charts, Land Navigation (MGRS), and Field Trauma / Survival doctrine.</p>
+              <div class="hero-brand">
+                <picture>{webp_hero}<img class="brand-logo hero-logo" src="static/img/ordnance-knowledge-logo.png" srcset="static/img/ordnance-knowledge-logo.png 1x, static/img/ordnance-knowledge-logo@2x.png 2x" height="56" alt="Ordnance Knowledge"></picture>
+                <div>
+                  <h1 style="margin:0 0 0.25rem;">Field Doctrine &amp; Civil Defense Dashboard</h1>
+                  <p class="card-desc">Immediate offline access to NIMS/ICS, AUXCOMM, DSCA / State Defense Force authorities, Tactical Signal &amp; HF/CW charts, Land Navigation (MGRS), and Field Trauma / Survival doctrine.</p>
+                </div>
+              </div>
               <div class="grid">
                 <article class="card">
                   <h2 class="card-title"><span>Interactive ICS Forms</span><span class="badge">FILLABLE</span></h2>
@@ -394,6 +411,8 @@ def build_pdfs_zim_tree(manifest: dict, cache_dir: Path, html_pdfs_dir: Path, st
     pdfs_out = html_pdfs_dir / "pdfs"
     pdfs_out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(static_dir, html_pdfs_dir / "static", dirs_exist_ok=True)
+    if (static_dir / "icons").is_dir():
+        shutil.copytree(static_dir / "icons", html_pdfs_dir / "icons", dirs_exist_ok=True)
 
     rows: list[str] = []
     copied = 0
@@ -463,6 +482,8 @@ def main() -> int:
     (args.html_core_dir / "manuals").mkdir(parents=True, exist_ok=True)
     (args.html_core_dir / "categories").mkdir(parents=True, exist_ok=True)
     shutil.copytree(static_dir, args.html_core_dir / "static", dirs_exist_ok=True)
+    if (static_dir / "icons").is_dir():
+        shutil.copytree(static_dir / "icons", args.html_core_dir / "icons", dirs_exist_ok=True)
 
     renderer = SiteRenderer(templates_dir)
 
@@ -588,6 +609,7 @@ def main() -> int:
         "site_title": meta["title"],
         "version": meta["version"],
         "categories": categories,
+        "has_logo_webp": (static_dir / "img" / "ordnance-knowledge-logo.webp").is_file(),
     }
 
     # 1. Dashboard index.html

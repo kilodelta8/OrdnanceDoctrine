@@ -13,6 +13,11 @@
       --bg: #000000; --surface: #0a0000; --elev: #160000; --text: #b30000;
       --muted: #800000; --accent: #cc0000; --border: #4d0000; --ok: #b30000;
     }
+    html[data-theme="red"] .brand-logo, html[data-theme="red"] .brand-icon {
+      filter: brightness(0) saturate(100%) invert(14%) sepia(95%) saturate(6500%) hue-rotate(358deg) brightness(80%) contrast(115%) !important;
+    }
+    .brand-row { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-logo { height: 48px; width: auto; display: block; }
     body { margin: 0; padding: 1.25rem; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
     .panel { max-width: 1080px; margin: 0 auto; }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; }
@@ -30,9 +35,12 @@
 <body>
   <main class="panel">
     <div class="header">
-      <div>
-        <h1 style="margin:0;">Knowledge / Doctrine Archive</h1>
-        <span class="muted">Local Kiwix Endpoint: <code>http://127.0.0.1:8088</code> · Tactical LAN Alias: <code>http://wiki.ordnance.local</code></span>
+      <div class="brand-row">
+        <img class="brand-logo" src="/_ordnance/ordnance-knowledge-logo.png" alt="Ordnance Knowledge">
+        <div>
+          <h1 style="margin:0;">Knowledge / Doctrine Archive</h1>
+          <span class="muted">Local Kiwix Endpoint: <code>http://127.0.0.1:8088</code> · Tactical LAN Alias: <code>http://wiki.ordnance.local</code></span>
+        </div>
       </div>
       <div>
         <button class="btn" id="btn-reindex" type="button">Reindex &amp; Mount USB ZIMs</button>

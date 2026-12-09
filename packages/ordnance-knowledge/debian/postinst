@@ -30,6 +30,14 @@ case "$1" in
             ln -s /etc/nginx/sites-available/wiki.ordnance.local.conf /etc/nginx/sites-enabled/wiki.ordnance.local.conf
         fi
 
+        # Refresh desktop icon theme and application launcher caches
+        if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+        fi
+        if command -v update-desktop-database >/dev/null 2>&1; then
+            update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+        fi
+
         # Reload udev rules if running outside chroot
         if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
             udevadm control --reload-rules || true

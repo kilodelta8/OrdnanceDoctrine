@@ -37,14 +37,15 @@ ifeq ($(OFFLINE_CURATED_ONLY),1)
 RENDER_FLAGS += --offline-curated-only
 endif
 
-.PHONY: all fetch ingest render build-core build-pdfs verify audit-urls clean help
+.PHONY: all assets fetch ingest render build-core build-pdfs verify audit-urls clean help
 
-all: fetch build-core verify
+all: assets fetch build-core verify
 
 help:
 	@echo "OrdnanceOS Knowledge Base Pipeline"
+	@echo "  make assets                      Convert & optimize official icon/logo branding assets"
 	@echo "  make fetch                       Download & SHA-256 verify public-domain PDFs"
-	@echo "  make build-core                  Ingest, render HTML5 site, and build core ZIM"
+	@echo "  make build-core                  Convert assets, render HTML5 site, and build core ZIM"
 	@echo "  make build-pdfs                  Package unaltered gov PDFs into Tier-1 ZIM"
 	@echo "  make verify                      Run zimcheck, zimsearch, and zero-external-URL audit"
 	@echo "  make audit-urls                  Verify 0 external URLs in $(HTML_CORE_DIR)"
@@ -54,19 +55,22 @@ help:
 	@echo "  OFFLINE_CURATED_ONLY=1           Skip remote downloads; build curated + ICS forms"
 	@echo "  STRICT_HASHES=1                  Fail if any manifest source lacks a pinned SHA-256"
 
+assets:
+	./scripts/build_assets.sh
+
 fetch:
 	$(PYTHON) scripts/fetch_sources.py $(FETCH_FLAGS)
 
 ingest:
 	$(PYTHON) scripts/ingest_pdfs.py $(INGEST_FLAGS)
 
-render: ingest
+render: assets ingest
 	$(PYTHON) scripts/render_site.py $(RENDER_FLAGS)
 
-build-core: render
+build-core: assets render
 	./scripts/build_zim.sh core "$(HTML_CORE_DIR)" "$(DIST_DIR)" "$(MANIFEST)"
 
-build-pdfs: render
+build-pdfs: assets render
 	./scripts/build_zim.sh pdfs "$(HTML_PDFS_DIR)" "$(DIST_DIR)" "$(MANIFEST)"
 
 audit-urls:

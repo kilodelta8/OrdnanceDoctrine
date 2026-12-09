@@ -74,10 +74,10 @@ OUT_ZIM="${DIST_DIR}/${PREFIX}_${VERSION}.zim"
 LINK_ZIM="${DIST_DIR}/${PREFIX}.zim"
 REDIRECTS_TSV="$(dirname "${SRC_DIR}")/redirects.tsv"
 
-# Support both zim-tools 3.x (--illustration) and 2.x (--favicon)
-ICON_FLAG="--illustration=static/icons/favicon-48.png"
-if ! zimwriterfs --help 2>&1 | grep -q -- '--illustration'; then
-  ICON_FLAG="--favicon=static/icons/favicon-48.png"
+# Pass --favicon=icons/favicon-48.png (with --illustration fallback on zim-tools versions that drop --favicon)
+ICON_FLAG="--favicon=icons/favicon-48.png"
+if ! zimwriterfs --help 2>&1 | grep -q -- '--favicon'; then
+  ICON_FLAG="--illustration=icons/favicon-48.png"
 fi
 
 EXTRA_ARGS=()

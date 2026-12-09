@@ -1,0 +1,18 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Ordnance Knowledge
+GenericName=Offline Civil Defense & Doctrine Archive
+Comment=Air-gapped NIMS/ICS, AUXCOMM, DSCA, Signal, Land Navigation, and Field Medical Knowledge Base
+Exec=xdg-open http://127.0.0.1:8088
+Icon=ordnance-knowledge
+Terminal=false
+Categories=Utility;Education;Network;
+Keywords=kiwix;zim;doctrine;ics;auxcomm;dsca;offline;wiki;
+StartupNotify=true
+Actions=control-center;
+
+[Desktop Action control-center]
+Name=Open in Ordnance Control Center
+Exec=ordnance-control-center --tab=knowledge
+Icon=ordnance-knowledge
