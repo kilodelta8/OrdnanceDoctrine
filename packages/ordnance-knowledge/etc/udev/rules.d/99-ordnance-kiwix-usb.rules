@@ -1,0 +1,7 @@
+# OrdnanceOS Offline Knowledge Base — Removable USB ZIM Hotplug Rule
+# Automatically triggers an atomic tmpfs library.xml reindex and reload of
+# ordnance-kiwix.service whenever a USB storage partition is attached or removed.
+# Never blocks udev workers (delegates asynchronously via systemd).
+
+ACTION=="add|change|remove", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{DEVTYPE}=="partition", TAG+="systemd", ENV{SYSTEMD_WANTS}="ordnance-kiwix-usb-reindex.service"
+ACTION=="remove", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{DEVTYPE}=="partition", RUN+="/bin/systemctl reload --no-block ordnance-kiwix.service"

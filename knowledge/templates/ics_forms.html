@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ root_prefix }}index.html">&larr; Back to Dashboard</a></p>
+<h1>Offline Fillable NIMS / ICS Forms Workspace</h1>
+<p class="card-desc">
+  100% air-gapped HTML5 fillable forms for <strong>ICS 201</strong>, <strong>ICS 205</strong>, <strong>ICS 205A</strong>,
+  <strong>ICS 213</strong>, <strong>ICS 214</strong>, and <strong>ICS 309</strong>.
+  Drafts remain ephemeral in RAM-only browser <code>sessionStorage</code>. Export JSON files directly into
+  LUKS2-encrypted <code>/data/ordnance-local/ics-forms/</code> or print clean field hardcopies.
+</p>
+
+<div id="ics-status-msg" class="status-strip" role="status" aria-live="polite">
+  Ready — select an ICS form below. Zero network requests are ever made.
+</div>
+
+<div class="ics-tabs" role="tablist" aria-label="ICS Form Selector">
+  <button class="ics-tab active" type="button" role="tab" data-form="ics-205" aria-selected="true">ICS 205 (Radio Plan)</button>
+  <button class="ics-tab" type="button" role="tab" data-form="ics-213" aria-selected="false">ICS 213 (General Msg)</button>
+  <button class="ics-tab" type="button" role="tab" data-form="ics-201" aria-selected="false">ICS 201 (Briefing)</button>
+  <button class="ics-tab" type="button" role="tab" data-form="ics-205a" aria-selected="false">ICS 205A (Comms List)</button>
+  <button class="ics-tab" type="button" role="tab" data-form="ics-214" aria-selected="false">ICS 214 (Activity Log)</button>
+  <button class="ics-tab" type="button" role="tab" data-form="ics-309" aria-selected="false">ICS 309 (Comms Log)</button>
+</div>
+
+<!-- ICS 205: Incident Radio Communications Plan -->
+<section id="panel-ics-205" class="ics-form-panel active" data-form-id="ics-205">
+  <h2>ICS 205 — Incident Radio Communications Plan</h2>
+  <div class="form-grid">
+    <div class="field"><label>1. Incident Name</label><input type="text" data-field="incident_name" placeholder="e.g. Regional Grid Recovery"></div>
+    <div class="field"><label>2. Date / Time Prepared (UTC)</label><input type="text" data-field="prepared_dt" data-default="today"></div>
+    <div class="field"><label>3. Operational Period (From / To)</label><input type="text" data-field="op_period" placeholder="0600Z - 1800Z"></div>
+    <div class="field"><label>Prepared By (COML / Callsign)</label><input type="text" data-field="prepared_by" placeholder="Name / Position"></div>
+  </div>
+  <table data-table="channels">
+    <thead>
+      <tr>
+        <th>Zone/Grp</th><th>Ch #</th><th>Function</th><th>Channel Name</th><th>Assignment</th>
+        <th>RX Freq (MHz)</th><th>RX Tone/NAC</th><th>TX Freq (MHz)</th><th>TX Tone/NAC</th><th>Mode (A/D/M)</th><th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" data-col="zone" placeholder="1"></td>
+        <td><input type="text" data-col="ch" placeholder="1"></td>
+        <td><input type="text" data-col="function" placeholder="Command"></td>
+        <td><input type="text" data-col="name" placeholder="CMD 1"></td>
+        <td><input type="text" data-col="assignment" placeholder="IC / EOC"></td>
+        <td><input type="text" data-col="rx_freq" placeholder="146.520"></td>
+        <td><input type="text" data-col="rx_tone" placeholder="CSQ"></td>
+        <td><input type="text" data-col="tx_freq" placeholder="146.520"></td>
+        <td><input type="text" data-col="tx_tone" placeholder="CSQ"></td>
+        <td><select data-col="mode"><option value="A">A (Analog)</option><option value="D">D (Digital)</option><option value="M">M (Mixed)</option></select></td>
+        <td><input type="text" data-col="remarks" placeholder="Simplex / NVIS / Winlink"></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="ics-toolbar">
+    <button class="btn" type="button" data-action="add-row" data-target-table="channels">+ Add Channel Row</button>
+    <button class="btn btn-primary" type="button" data-action="export-json">Export JSON</button>
+    <button class="btn" type="button" data-action="save-draft">Save RAM Draft</button>
+    <button class="btn" type="button" data-action="print-form">Print Hardcopy</button>
+    <label class="btn">Import JSON <input type="file" accept=".json" data-action="import-json" style="display:none"></label>
+    <button class="btn btn-danger" type="button" data-action="clear-form">OPSEC Clear</button>
+  </div>
+</section>
+
+<!-- ICS 213: General Message -->
+<section id="panel-ics-213" class="ics-form-panel" data-form-id="ics-213">
+  <h2>ICS 213 — General Message</h2>
+  <div class="form-grid">
+    <div class="field"><label>1. Incident Name</label><input type="text" data-field="incident_name"></div>
+    <div class="field"><label>2. To (Name &amp; Position)</label><input type="text" data-field="to_name"></div>
+    <div class="field"><label>3. From (Name &amp; Position)</label><input type="text" data-field="from_name"></div>
+    <div class="field"><label>4. Subject</label><input type="text" data-field="subject"></div>
+    <div class="field"><label>5. Date</label><input type="text" data-field="date" data-default="today"></div>
+    <div class="field"><label>6. Time (UTC)</label><input type="text" data-field="time" data-default="now-utc"></div>
+    <div class="field"><label>Precedence</label>
+      <select data-field="precedence">
+        <option value="ROUTINE">ROUTINE</option>
+        <option value="WELFARE">WELFARE</option>
+        <option value="PRIORITY">PRIORITY</option>
+        <option value="EMERGENCY">EMERGENCY</option>
+      </select>
+    </div>
+    <div class="field"><label>Message ID / Serial #</label><input type="text" data-field="msg_id" placeholder="MSG-001"></div>
+  </div>
+  <div class="field"><label>7. Message Text</label><textarea data-field="message" placeholder="Plain-language concise operational message (no PII over amateur radio)."></textarea></div>
+  <div class="form-grid" style="margin-top:0.75rem;">
+    <div class="field"><label>8. Approved By (Name / Signature)</label><input type="text" data-field="approved_by"></div>
+    <div class="field"><label>Position / Title</label><input type="text" data-field="approved_title"></div>
+  </div>
+  <div class="field"><label>9. Reply</label><textarea data-field="reply"></textarea></div>
+  <div class="form-grid" style="margin-top:0.75rem;">
+    <div class="field"><label>10. Replied By (Name / Position)</label><input type="text" data-field="replied_by"></div>
+    <div class="field"><label>Reply Date / Time (UTC)</label><input type="text" data-field="reply_dt"></div>
+  </div>
+  <div class="ics-toolbar">
+    <button class="btn btn-primary" type="button" data-action="export-json">Export JSON</button>
+    <button class="btn" type="button" data-action="save-draft">Save RAM Draft</button>
+    <button class="btn" type="button" data-action="print-form">Print Hardcopy</button>
+    <label class="btn">Import JSON <input type="file" accept=".json" data-action="import-json" style="display:none"></label>
+    <button class="btn btn-danger" type="button" data-action="clear-form">OPSEC Clear</button>
+  </div>
+</section>
+
+<!-- ICS 201: Incident Briefing -->
+<section id="panel-ics-201" class="ics-form-panel" data-form-id="ics-201">
+  <h2>ICS 201 — Incident Briefing</h2>
+  <div class="form-grid">
+    <div class="field"><label>1. Incident Name</label><input type="text" data-field="incident_name"></div>
+    <div class="field"><label>2. Incident Number</label><input type="text" data-field="incident_number"></div>
+    <div class="field"><label>3. Date / Time Initiated (UTC)</label><input type="text" data-field="initiated_dt" data-default="today"></div>
+    <div class="field"><label>ICP Location / MGRS Grid</label><input type="text" data-field="icp_mgrs" placeholder="e.g. 18S UJ 2348 0648"></div>
+  </div>
+  <div class="field"><label>4. Situation Summary &amp; Health/Safety Briefing</label><textarea data-field="situation_summary"></textarea></div>
+  <div class="field" style="margin-top:0.75rem;"><label>5. Current and Planned Objectives</label><textarea data-field="objectives"></textarea></div>
+  <div class="field" style="margin-top:0.75rem;"><label>6. Current and Planned Actions, Strategies, and Tactics</label><textarea data-field="actions"></textarea></div>
+  <div class="field" style="margin-top:0.75rem;"><label>7. Current Organization (IC, Command Staff, Section Chiefs)</label><textarea data-field="organization"></textarea></div>
+  <div class="ics-toolbar">
+    <button class="btn btn-primary" type="button" data-action="export-json">Export JSON</button>
+    <button class="btn" type="button" data-action="save-draft">Save RAM Draft</button>
+    <button class="btn" type="button" data-action="print-form">Print Hardcopy</button>
+    <label class="btn">Import JSON <input type="file" accept=".json" data-action="import-json" style="display:none"></label>
+    <button class="btn btn-danger" type="button" data-action="clear-form">OPSEC Clear</button>
+  </div>
+</section>
+
+<!-- ICS 205A: Communications List -->
+<section id="panel-ics-205a" class="ics-form-panel" data-form-id="ics-205a">
+  <h2>ICS 205A — Communications List</h2>
+  <div class="form-grid">
+    <div class="field"><label>1. Incident Name</label><input type="text" data-field="incident_name"></div>
+    <div class="field"><label>2. Operational Period</label><input type="text" data-field="op_period"></div>
+    <div class="field"><label>Prepared By (COML)</label><input type="text" data-field="prepared_by"></div>
+  </div>
+  <table data-table="contacts">
+    <thead>
+      <tr><th>Assignment / ICS Role</th><th>Name / Tactical Callsign</th><th>Method(s) of Contact (Winlink / Mesh Node / Sat / Phone)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" data-col="assignment" placeholder="COML / EOC AUXCOMM"></td>
+        <td><input type="text" data-col="name" placeholder="Name / Callsign"></td>
+        <td><input type="text" data-col="contact" placeholder="Winlink P2P / Mesh !abcd1234 / Sat"></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="ics-toolbar">
+    <button class="btn" type="button" data-action="add-row" data-target-table="contacts">+ Add Contact Row</button>
+    <button class="btn btn-primary" type="button" data-action="export-json">Export JSON</button>
+    <button class="btn" type="button" data-action="save-draft">Save RAM Draft</button>
+    <button class="btn" type="button" data-action="print-form">Print Hardcopy</button>
+    <label class="btn">Import JSON <input type="file" accept=".json" data-action="import-json" style="display:none"></label>
+    <button class="btn btn-danger" type="button" data-action="clear-form">OPSEC Clear</button>
+  </div>
+</section>
+
+<!-- ICS 214: Activity Log -->
+<section id="panel-ics-214" class="ics-form-panel" data-form-id="ics-214">
+  <h2>ICS 214 — Activity Log</h2>
+  <div class="form-grid">
+    <div class="field"><label>1. Incident Name</label><input type="text" data-field="incident_name"></div>
+    <div class="field"><label>2. Operational Period</label><input type="text" data-field="op_period"></div>
+    <div class="field"><label>3. Name</label><input type="text" data-field="operator_name"></div>
+    <div class="field"><label>4. ICS Position</label><input type="text" data-field="ics_position"></div>
+    <div class="field"><label>5. Home Agency / Unit</label><input type="text" data-field="home_agency"></div>
+  </div>
+  <table data-table="activities">
+    <thead>
+      <tr><th style="width:160px;">Date / Time (UTC)</th><th>Notable Activities &amp; Operational Decisions</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" data-col="time" data-default="now-utc"></td>
+        <td><input type="text" data-col="activity" placeholder="Checked in with COML; established ICS 205 primary net."></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="ics-toolbar">
+    <button class="btn" type="button" data-action="add-row" data-target-table="activities">+ Add Log Entry</button>
+    <button class="btn btn-primary" type="button" data-action="export-json">Export JSON</button>
+    <button class="btn" type="button" data-action="save-draft">Save RAM Draft</button>
+    <button class="btn" type="button" data-action="print-form">Print Hardcopy</button>
+    <label class="btn">Import JSON <input type="file" accept=".json" data-action="import-json" style="display:none"></label>
+    <button class="btn btn-danger" type="button" data-action="clear-form">OPSEC Clear</button>
+  </div>
+</section>
+
+<!-- ICS 309: Communications Log -->
+<section id="panel-ics-309" class="ics-form-panel" data-form-id="ics-309">
+  <h2>ICS 309 — Communications Log</h2>
+  <div class="form-grid">
+    <div class="field"><label>1. Incident Name</label><input type="text" data-field="incident_name"></div>
+    <div class="field"><label>2. Operational Period</label><input type="text" data-field="op_period"></div>
+    <div class="field"><label>3. Radio Net Name / Tactical Freq</label><input type="text" data-field="net_name"></div>
+    <div class="field"><label>4. Radio Operator Name &amp; Callsign</label><input type="text" data-field="operator_callsign"></div>
+  </div>
+  <table data-table="comms_log">
+    <thead>
+      <tr><th style="width:120px;">Time (UTC)</th><th>From (Station/ID)</th><th>To (Station/ID)</th><th>Mode</th><th>Subject / ICS 213 # / Remarks</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" data-col="time" data-default="now-utc"></td>
+        <td><input type="text" data-col="from" placeholder="NCS"></td>
+        <td><input type="text" data-col="to" placeholder="ALL"></td>
+        <td><select data-col="mode"><option value="FM Voice">FM Voice</option><option value="HF SSB">HF SSB</option><option value="Winlink">Winlink</option><option value="Meshtastic">Meshtastic</option><option value="CW">CW</option><option value="JS8Call">JS8Call</option></select></td>
+        <td><input type="text" data-col="subject" placeholder="Directed net opened on ICS 205 Ch 1"></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="ics-toolbar">
+    <button class="btn" type="button" data-action="add-row" data-target-table="comms_log">+ Add Traffic Row</button>
+    <button class="btn btn-primary" type="button" data-action="export-json">Export JSON</button>
+    <button class="btn" type="button" data-action="save-draft">Save RAM Draft</button>
+    <button class="btn" type="button" data-action="print-form">Print Hardcopy</button>
+    <label class="btn">Import JSON <input type="file" accept=".json" data-action="import-json" style="display:none"></label>
+    <button class="btn btn-danger" type="button" data-action="clear-form">OPSEC Clear</button>
+  </div>
+</section>
+{% endblock %}

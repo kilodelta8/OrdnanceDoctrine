@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<p>
+  <a href="{{ root_prefix }}index.html">&larr; Dashboard</a> &middot;
+  <a href="{{ root_prefix }}categories/{{ doc.category }}.html">{{ category_title }}</a>
+</p>
+
+<div class="reader-layout">
+  <aside class="toc-sidebar" aria-label="Table of Contents">
+    <h2>Contents</h2>
+    <p><span class="badge">{{ doc.short_code }}</span></p>
+    {% if toc_items %}
+    <ul class="toc-list">
+      {% for item in toc_items %}
+      <li class="toc-h{{ item.level }}"><a href="#{{ item.id }}">{{ item.text }}</a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="card-desc">Single-section field reference.</p>
+    {% endif %}
+
+    {% if related_pdfs %}
+    <hr>
+    <h2>Tier-1 Archival PDFs</h2>
+    <ul class="toc-list">
+      {% for pdf in related_pdfs %}
+      <li><a href="{{ pdf.href }}">{{ pdf.short_code }} (PDF)</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </aside>
+
+  <article class="article-body">
+    <div class="status-strip">
+      <span><strong>{{ doc.short_code }}</strong> · {{ doc.agency }} ({{ doc.publication_date }})</span>
+      <span>{{ doc.public_domain_basis }}</span>
+    </div>
+
+    {% if diagram_svg %}
+    <figure class="diagram-frame">
+      {{ diagram_svg | safe }}
+      <figcaption class="card-desc">{{ diagram_caption }}</figcaption>
+    </figure>
+    {% endif %}
+
+    {{ body_html | safe }}
+
+    {% if doc.pdf_href %}
+    <div class="pdf-crosslink-box">
+      <div>
+        <strong>Original Government PDF Archive (Tier-1 Field Pack)</strong><br>
+        <span class="card-desc">Requires <code>ordnance-doctrine-pdfs.zim</code> mounted in <code>/data/kiwix/field/</code>.</span>
+      </div>
+      <a class="btn btn-primary" href="{{ doc.pdf_href }}">Open Original PDF ({{ doc.pdf_filename }})</a>
+    </div>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

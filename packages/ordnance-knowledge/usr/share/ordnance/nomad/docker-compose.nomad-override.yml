@@ -1,0 +1,18 @@
+# Project NOMAD <-> OrdnanceOS Native Kiwix Coexistence Override
+# Mounts /data/kiwix directly into NOMAD's Kiwix container read-only so ZIM files
+# (Wikipedia, WikiMed, iFixit, Appropedia, Ordnance Doctrine) are NEVER duplicated.
+#
+# Usage:
+#   docker compose -f /opt/nomad/docker-compose.yml \
+#     -f /usr/share/ordnance/nomad/docker-compose.nomad-override.yml up -d
+
+services:
+  kiwix:
+    volumes:
+      - /data/kiwix/field:/data/field:ro
+      - /data/kiwix/base:/data/base:ro
+      - /usr/share/ordnance/zims:/data/core:ro
+      - /run/ordnance-kiwix/library.xml:/data/library.xml:ro
+    # Bind NOMAD Kiwix strictly to loopback so OrdnanceOS Nginx remains the single EMCON gatekeeper
+    ports:
+      - "127.0.0.1:8089:8080"

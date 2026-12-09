@@ -1,0 +1,10 @@
+ordnance-knowledge (0.1.0-1) unstable; urgency=medium
+
+  * Initial release of OrdnanceOS Offline Knowledge Base subsystem.
+  * Added atomic tmpfs ordnance-kiwix-reindex with xmllint validation.
+  * Added hardened ordnance-kiwix.service bound strictly to 127.0.0.1:8088.
+  * Added USB ZIM hotplug udev rule and systemd trigger.
+  * Added wiki.ordnance.local Nginx proxy with EMCON and Red-Light Night Vision hooks.
+  * Added Project NOMAD bind-mount coexistence templates.
+
+ -- OrdnanceOS Engineering <maintainers@ordnanceos.local>  Wed, 09 Dec 2026 16:00:00 -0500

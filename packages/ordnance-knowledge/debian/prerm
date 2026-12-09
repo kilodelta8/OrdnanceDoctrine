@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+            systemctl stop ordnance-kiwix.service || true
+            systemctl disable ordnance-kiwix.service || true
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+exit 0

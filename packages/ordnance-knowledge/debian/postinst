@@ -1,0 +1,51 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        # Create unprivileged service account for kiwix-serve
+        if ! getent group ordnance-kiwix >/dev/null 2>&1; then
+            addgroup --system ordnance-kiwix >/dev/null 2>&1 || true
+        fi
+        if ! getent passwd ordnance-kiwix >/dev/null 2>&1; then
+            adduser --system --ingroup ordnance-kiwix --no-create-home \
+                --home /nonexistent --shell /usr/sbin/nologin \
+                --gecos "OrdnanceOS Kiwix Service" ordnance-kiwix >/dev/null 2>&1 || true
+        fi
+
+        # Ensure Tier-0 ZIM directory exists on rootfs
+        mkdir -p /usr/share/ordnance/zims
+
+        # Initialize tmpfs runtime files (/run/ordnance-kiwix, /run/ordnance/*-wiki.conf)
+        if command -v systemd-tmpfiles >/dev/null 2>&1; then
+            systemd-tmpfiles --create /usr/lib/tmpfiles.d/ordnance-knowledge.conf || true
+        else
+            mkdir -p /run/ordnance /run/ordnance-kiwix
+            [ -f /run/ordnance/emcon-wiki.conf ] || printf '# Default EMCON-NORMAL\n' > /run/ordnance/emcon-wiki.conf
+            [ -f /run/ordnance/theme-wiki.conf ] || printf '# Default Dark Mode\n' > /run/ordnance/theme-wiki.conf
+        fi
+
+        # Enable Nginx site symlink
+        if [ -d /etc/nginx/sites-enabled ] && [ ! -e /etc/nginx/sites-enabled/wiki.ordnance.local.conf ]; then
+            ln -s /etc/nginx/sites-available/wiki.ordnance.local.conf /etc/nginx/sites-enabled/wiki.ordnance.local.conf
+        fi
+
+        # Reload udev rules if running outside chroot
+        if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+            udevadm control --reload-rules || true
+        fi
+
+        # Enable/start service when systemd is active
+        if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+            systemctl daemon-reload || true
+            systemctl enable ordnance-kiwix.service || true
+            systemctl restart ordnance-kiwix.service || true
+            if nginx -t >/dev/null 2>&1; then
+                systemctl reload nginx.service || true
+            fi
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+exit 0

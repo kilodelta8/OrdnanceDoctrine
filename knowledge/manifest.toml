@@ -1,0 +1,382 @@
+# OrdnanceOS Offline Knowledge Base — Public-Domain Doctrine Corpus Manifest
+# All entries below are U.S. Federal Government works in the public domain (17 U.S.C. § 105)
+# or official public-domain statutory/doctrine references.
+#
+# Usage:
+#   make -C knowledge fetch                 # Download and verify all enabled sources
+#   make -C knowledge build-core OFFLINE_CURATED_ONLY=1  # Build curated HTML5 + ICS forms without network
+
+[metadata]
+name = "ordnance-doctrine"
+title = "OrdnanceOS Tactical & Civil Defense Doctrine"
+description = "Offline-first NIMS/ICS, AUXCOMM, DSCA, Tactical Signal, Land Navigation, and Field Medical reference archive for OrdnanceOS."
+publisher = "OrdnanceOS Project (kilodelta8)"
+creator = "OrdnanceOS Knowledge Pipeline"
+language = "eng"
+version = "2026.12"
+core_zim_prefix = "ordnance-doctrine-core"
+pdfs_zim_prefix = "ordnance-doctrine-pdfs"
+tier1_pdfs_base = "/ordnance-doctrine-pdfs/A/pdfs"
+
+[categories.ics]
+title = "NIMS & ICS Command"
+short_title = "NIMS / ICS"
+order = 1
+description = "FEMA Incident Command System doctrine, Field Operations Guides, and fillable ICS forms (201, 205, 205A, 213, 214, 309)."
+icon = "command"
+
+[categories.auxcomm]
+title = "AUXCOMM & Emergency Comms"
+short_title = "AUXCOMM"
+order = 2
+description = "CISA AUXFOG, COML integration, Net Control scripts, Winlink/VARA, Meshtastic/LoRa, and CW handoff procedures."
+icon = "radio"
+
+[categories.dsca]
+title = "DSCA & State Defense Force"
+short_title = "DSCA / SDF"
+order = 3
+description = "Defense Support of Civil Authorities (ATP 3-28.1 / MCRP 3-30.6) and 32 U.S.C. § 109 civil-military legal authorities."
+icon = "shield"
+
+[categories.signal]
+title = "Tactical Signal & HF/CW RF"
+short_title = "Signal / RF"
+order = 4
+description = "Army Signal Support (FM 6-02), Tactical Radio Operations (ATP 6-02.53), CW prosigns, Q-codes, WWV/CHU, and HF emergency bands."
+icon = "signal"
+
+[categories.landnav]
+title = "Land Navigation & Fieldcraft"
+short_title = "Land Nav"
+order = 5
+description = "Map Reading and Land Navigation (TC 3-25.26), MGRS grid coordinates, declination, pace count, and terrain association."
+icon = "compass"
+
+[categories.survival]
+title = "Field Trauma & Survival"
+short_title = "Trauma / Survival"
+order = 6
+description = "TC 4-02.1 First Aid (MARCH trauma protocol, tourniquet, hemostatics) and FM 3-05.70 / TC 21-76 Survival priorities."
+icon = "medical"
+
+# ---------------------------------------------------------------------------
+# Curated Quick-Reference Cards (always baked into Tier 0 core ZIM)
+# ---------------------------------------------------------------------------
+
+[[curated]]
+id = "ics-quick-ref"
+title = "NIMS / ICS Command Structure & Role Quick Reference"
+short_code = "IS-100/200/700/800"
+category = "ics"
+source_file = "curated/ics_quick_ref.md"
+summary = "Command staff, General Staff (Ops/Plans/Logs/Fin), Planning P, span of control, and ICS form cadence."
+related_pdfs = ["fema-is-100c", "fema-is-200c", "fema-is-700b", "fema-is-800d", "fema-ics-420-1-fog"]
+
+[[curated]]
+id = "auxcomm-fog-checklist"
+title = "AUXCOMM Field Operations & COML Integration Checklist"
+short_code = "AUXFOG / COML"
+category = "auxcomm"
+source_file = "curated/auxcomm_fog_checklist.md"
+summary = "COML check-in, Tactical Net Control scripts, ICS-205/205A workflow, and Winlink/Mesh/CW transport handoff."
+related_pdfs = ["cisa-auxfog", "ics-form-205", "ics-form-205a", "ics-form-213", "ics-form-309"]
+
+[[curated]]
+id = "dsca-state-guard"
+title = "DSCA & State Defense Force Civil-Military Reference"
+short_code = "ATP 3-28.1 / 32 USC 109"
+category = "dsca"
+source_file = "curated/dsca_state_guard.md"
+summary = "Dual-status command, Immediate Response Authority, Posse Comitatus boundaries, and 32 U.S.C. § 109 SDF authorities."
+related_pdfs = ["atp-3-28-1-dsca", "usc-32-109-sdf"]
+
+[[curated]]
+id = "hf-cw-eam-charts"
+title = "HF / CW / Prosign / Q-Code & Time Standard Charts"
+short_code = "FM 6-02 / HF-CW"
+category = "signal"
+source_file = "curated/hf_cw_eam_charts.md"
+summary = "ITU phonetic alphabet, CW prosigns, Q-codes, WWV/WWVH/CHU frequencies, NVIS bands, and emergency/POTA frequencies."
+related_pdfs = ["fm-6-02-signal", "atp-6-02-53-tactical-radio"]
+
+[[curated]]
+id = "field-trauma-survival"
+title = "Field Trauma (MARCH), Land Navigation (MGRS) & Survival Priorities"
+short_code = "TC 4-02.1 / TC 3-25.26 / FM 3-05.70"
+category = "survival"
+source_file = "curated/field_trauma_survival.md"
+summary = "MARCH hemorrhage/tourniquet protocol, 9-Line MEDEVAC, MGRS 8-digit grid plotting, and Rule of 3s survival priorities."
+related_pdfs = ["tc-4-02-1-first-aid", "tc-3-25-26-land-nav", "fm-3-05-70-survival"]
+
+# ---------------------------------------------------------------------------
+# Public-Domain Government Manuals (fetched for HTML5 ingestion + Tier 1 PDF ZIM)
+# Note: sha256 values can be pinned with `python3 scripts/fetch_sources.py --update-hashes`
+#       and enforced strictly with `python3 scripts/fetch_sources.py --strict-hashes`.
+# ---------------------------------------------------------------------------
+
+[[sources]]
+id = "fema-is-100c"
+title = "FEMA IS-100.C: Introduction to the Incident Command System"
+short_code = "IS-100.C"
+category = "ics"
+agency = "FEMA EMI"
+publication_date = "2018-06"
+url = "https://training.fema.gov/emiweb/is/is100c/english/student%20manual/is0100c_sm.pdf"
+filename = "fema-is-100c.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "fema-is-200c"
+title = "FEMA IS-200.C: Basic Incident Command System for Initial Response"
+short_code = "IS-200.C"
+category = "ics"
+agency = "FEMA EMI"
+publication_date = "2019-03"
+url = "https://training.fema.gov/emiweb/is/is200c/english/student%20manual/is0200c_sm.pdf"
+filename = "fema-is-200c.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "fema-is-700b"
+title = "FEMA IS-700.B: An Introduction to the National Incident Management System"
+short_code = "IS-700.B"
+category = "ics"
+agency = "FEMA EMI"
+publication_date = "2018-06"
+url = "https://training.fema.gov/emiweb/is/is700b/student%20manual/is0700b_sm.pdf"
+filename = "fema-is-700b.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "fema-is-800d"
+title = "FEMA IS-800.D: National Response Framework, An Introduction"
+short_code = "IS-800.D"
+category = "ics"
+agency = "FEMA EMI"
+publication_date = "2020-07"
+url = "https://training.fema.gov/emiweb/is/is800d/student%20manual/is0800d_sm.pdf"
+filename = "fema-is-800d.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "fema-ics-420-1-fog"
+title = "FEMA NIMS ICS Field Operations Guide (ICS 420-1)"
+short_code = "ICS 420-1 FOG"
+category = "ics"
+agency = "FEMA"
+publication_date = "2010-06"
+url = "https://www.fema.gov/pdf/emergency/nims/ics_fog.pdf"
+filename = "fema-ics-420-1-fog.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "cisa-auxfog"
+title = "CISA Auxiliary Communications Field Operations Guide (AUXFOG)"
+short_code = "CISA AUXFOG"
+category = "auxcomm"
+agency = "CISA / DHS"
+publication_date = "2022-04"
+url = "https://www.cisa.gov/sites/default/files/publications/AUXFOG_v1.6_508.pdf"
+filename = "cisa-auxfog.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "ics-form-201"
+title = "ICS Form 201: Incident Briefing"
+short_code = "ICS 201"
+category = "ics"
+agency = "FEMA NIMS"
+publication_date = "2010-09"
+url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20201,%20incident%20briefing%20(v3.1).pdf"
+filename = "ics-form-201.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "ics-form-205"
+title = "ICS Form 205: Incident Radio Communications Plan"
+short_code = "ICS 205"
+category = "ics"
+agency = "FEMA NIMS"
+publication_date = "2010-09"
+url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205,%20incident%20radio%20communications%20plan%20(v3.1).pdf"
+filename = "ics-form-205.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "ics-form-205a"
+title = "ICS Form 205A: Communications List"
+short_code = "ICS 205A"
+category = "ics"
+agency = "FEMA NIMS"
+publication_date = "2010-09"
+url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205a,%20communications%20list%20(v3).pdf"
+filename = "ics-form-205a.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "ics-form-213"
+title = "ICS Form 213: General Message"
+short_code = "ICS 213"
+category = "ics"
+agency = "FEMA NIMS"
+publication_date = "2010-09"
+url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213,%20general%20message%20(v3).pdf"
+filename = "ics-form-213.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "ics-form-214"
+title = "ICS Form 214: Activity Log"
+short_code = "ICS 214"
+category = "ics"
+agency = "FEMA NIMS"
+publication_date = "2010-09"
+url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20214,%20activity%20log%20(v3.1).pdf"
+filename = "ics-form-214.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "ics-form-309"
+title = "ICS Form 309: Communications Log"
+short_code = "ICS 309"
+category = "auxcomm"
+agency = "FEMA / ARRL AUXCOMM"
+publication_date = "2012-01"
+url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20309,%20communications%20log.pdf"
+filename = "ics-form-309.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "atp-3-28-1-dsca"
+title = "ATP 3-28.1 / MCRP 3-30.6: Multi-Service Tactics, Techniques, and Procedures for Defense Support of Civil Authorities (DSCA)"
+short_code = "ATP 3-28.1"
+category = "dsca"
+agency = "U.S. Army / USMC"
+publication_date = "2021-02"
+url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN31572-ATP_3-28.1-000-WEB-1.pdf"
+filename = "atp-3-28-1-dsca.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work — Distribution Statement A (Approved for public release)"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "usc-32-109-sdf"
+title = "32 U.S.C. § 109: Maintenance of Other Troops (State Defense Forces)"
+short_code = "32 U.S.C. § 109"
+category = "dsca"
+agency = "U.S. Congress / GPO"
+publication_date = "2024-01"
+url = "https://www.govinfo.gov/content/pkg/USCODE-2023-title32/pdf/USCODE-2023-title32-chap1-sec109.pdf"
+filename = "usc-32-109-sdf.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Statutory Law — Public Domain"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "fm-6-02-signal"
+title = "FM 6-02: Signal Support to Operations"
+short_code = "FM 6-02"
+category = "signal"
+agency = "U.S. Army"
+publication_date = "2019-09"
+url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19143_FM_6-02_FINAL_WEB.pdf"
+filename = "fm-6-02-signal.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "atp-6-02-53-tactical-radio"
+title = "ATP 6-02.53: Techniques for Tactical Radio Operations"
+short_code = "ATP 6-02.53"
+category = "signal"
+agency = "U.S. Army"
+publication_date = "2020-02"
+url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN20554_ATP_6-02x53_FINAL_WEB.pdf"
+filename = "atp-6-02-53-tactical-radio.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "fm-3-05-70-survival"
+title = "FM 3-05.70 / TC 21-76: Survival"
+short_code = "FM 3-05.70"
+category = "survival"
+agency = "U.S. Army"
+publication_date = "2002-05"
+url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf"
+filename = "fm-3-05-70-survival.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "tc-3-25-26-land-nav"
+title = "TC 3-25.26: Map Reading and Land Navigation"
+short_code = "TC 3-25.26"
+category = "landnav"
+agency = "U.S. Army"
+publication_date = "2013-11"
+url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc3_25x26.pdf"
+filename = "tc-3-25-26-land-nav.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
+include_in_core = true
+include_in_pdfs = true
+
+[[sources]]
+id = "tc-4-02-1-first-aid"
+title = "TC 4-02.1: First Aid"
+short_code = "TC 4-02.1"
+category = "survival"
+agency = "U.S. Army"
+publication_date = "2016-01"
+url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x1.pdf"
+filename = "tc-4-02-1-first-aid.pdf"
+sha256 = ""
+public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
+include_in_core = true
+include_in_pdfs = true

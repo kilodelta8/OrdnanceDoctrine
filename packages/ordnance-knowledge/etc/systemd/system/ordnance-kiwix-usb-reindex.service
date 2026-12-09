@@ -1,0 +1,8 @@
+[Unit]
+Description=OrdnanceOS USB ZIM Hotplug Reindex Trigger
+After=ordnance-kiwix.service
+
+[Service]
+Type=oneshot
+# Wait briefly for udisks2/automounter to settle /media/ordnance-usb/zims before reindexing
+ExecStart=/bin/sh -c 'sleep 2; if [ -d /media/ordnance-usb/zims ] || [ -f /run/ordnance-kiwix/library.xml ]; then /bin/systemctl reload-or-restart ordnance-kiwix.service; fi'

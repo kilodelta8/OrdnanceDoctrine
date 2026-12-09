@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""ordnance-packs — Tiered ZIM pack manager for OrdnanceOS Offline Knowledge Base.
+
+Reads [knowledge] and [knowledge.packs] from Ordnancefile, manages Tier 0 (rootfs),
+Tier 1 (/data/kiwix/field), Tier 2 (/data/kiwix/base), and removable USB ZIMs,
+verifies SHA-256 digests, enforces Project NOMAD deduplication, and invokes
+ordnance-kiwix-reindex atomically after any pack update.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+# Allow running directly from repository checkout or installed /usr/local/bin
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from ordnancefile.schema import Ordnancefile, OrdnancefileError, load_ordnancefile
+
+
+DEFAULT_TIER0_DIR = Path(os.environ.get("ORDNANCE_TIER0_DIR", "/usr/share/ordnance/zims"))
+DEFAULT_TIER1_DIR = Path(os.environ.get("ORDNANCE_TIER1_DIR", "/data/kiwix/field"))
+DEFAULT_TIER2_DIR = Path(os.environ.get("ORDNANCE_TIER2_DIR", "/data/kiwix/base"))
+DEFAULT_USB_DIR = Path(os.environ.get("ORDNANCE_USB_DIR", "/media/ordnance-usb/zims"))
+DEFAULT_REINDEX_BIN = os.environ.get("ORDNANCE_REINDEX_BIN", "/usr/local/bin/ordnance-kiwix-reindex")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_checksums(directory: Path) -> dict[str, str]:
+    sums: dict[str, str] = {}
+    sum_file = directory / "SHA256SUMS"
+    if sum_file.is_file():
+        for line in sum_file.read_text(encoding="utf-8").splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 2:
+                digest = parts[0].lower()
+                fname = Path(parts[1].lstrip("*")).name
+                sums[fname] = digest
+    for sidecar in directory.glob("*.zim.sha256"):
+        first = sidecar.read_text(encoding="utf-8").strip().split()
+        if first:
+            sums[sidecar.name.removesuffix(".sha256")] = first[0].lower()
+    return sums
+
+
+def scan_inventory(
+    tier0_dir: Path,
+    tier1_dir: Path,
+    tier2_dir: Path,
+    usb_dir: Path,
+    verify_hashes: bool = False,
+) -> list[dict]:
+    tiers = [
+        ("tier0", tier0_dir),
+        ("tier1", tier1_dir),
+        ("tier2", tier2_dir),
+        ("usb", usb_dir),
+    ]
+    records: list[dict] = []
+    seen_real: set[str] = set()
+
+    for tier_name, d in tiers:
+        if not d.is_dir():
+            continue
+        expected_map = load_checksums(d)
+        for zim in sorted(d.glob("*.zim")):
+            real = str(zim.resolve())
+            if real in seen_real:
+                continue
+            seen_real.add(real)
+            size_bytes = zim.stat().st_size if zim.exists() else 0
+            expected = expected_map.get(zim.name)
+            sha_status = "unverified"
+            actual_sha = None
+            if verify_hashes:
+                actual_sha = sha256_file(zim)
+                if expected is None:
+                    sha_status = "no-checksum"
+                elif actual_sha == expected:
+                    sha_status = "verified"
+                else:
+                    sha_status = "mismatch"
+            elif expected is not None:
+                sha_status = "checksum-present"
+
+            records.append(
+                {
+                    "tier": tier_name,
+                    "name": zim.stem,
+                    "filename": zim.name,
+                    "path": str(zim),
+                    "size_bytes": size_bytes,
+                    "size_mb": round(size_bytes / (1024 * 1024), 2),
+                    "sha256_status": sha_status,
+                    "sha256": actual_sha or expected or "",
+                }
+            )
+    return records
+
+
+def trigger_reindex(reindex_bin: str) -> int:
+    if not shutil.which(reindex_bin) and not Path(reindex_bin).is_file():
+        print(f"[ordnance-packs] WARN: {reindex_bin} not found; skipping live kiwix reindex.", file=sys.stderr)
+        return 0
+    proc = subprocess.run([reindex_bin], check=False)
+    return proc.returncode
+
+
+def cmd_status(cfg: Ordnancefile, args: argparse.Namespace) -> int:
+    inv = scan_inventory(args.tier0_dir, args.tier1_dir, args.tier2_dir, args.usb_dir, verify_hashes=args.verify_sha)
+    installed_names = {r["name"] for r in inv}
+
+    desired_t1 = [
+        {"pack": p, "installed": any(n.startswith(p) for n in installed_names)}
+        for p in cfg.knowledge.packs.tier1
+    ]
+    desired_t2 = [
+        {"pack": p, "installed": any(n.startswith(p) for n in installed_names)}
+        for p in cfg.knowledge.packs.tier2
+    ]
+
+    payload = {
+        "dns_alias": cfg.knowledge.dns_alias,
+        "serve_lan": cfg.knowledge.serve_lan,
+        "tier0_core": cfg.knowledge.tier0_core,
+        "nomad_coexistence": cfg.knowledge.nomad_coexistence,
+        "installed_zims": inv,
+        "configured_packs": {"tier1": desired_t1, "tier2": desired_t2},
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"OrdnanceOS Knowledge Packs — {cfg.knowledge.dns_alias} (LAN={cfg.knowledge.serve_lan})")
+        print(f"Installed ZIMs: {len(inv)}")
+        for r in inv:
+            print(f"  [{r['tier'].upper():5s}] {r['filename']:40s} {r['size_mb']:8.2f} MB  ({r['sha256_status']})")
+        print("Configured Tier 1:", ", ".join(f"{x['pack']}({'OK' if x['installed'] else 'MISSING'})" for x in desired_t1))
+        print("Configured Tier 2:", ", ".join(f"{x['pack']}({'OK' if x['installed'] else 'MISSING'})" for x in desired_t2))
+    return 0
+
+
+def cmd_install(cfg: Ordnancefile, args: argparse.Namespace) -> int:
+    src = Path(args.zim_file).resolve()
+    if not src.is_file() or src.suffix != ".zim":
+        print(f"[ordnance-packs] ERROR: Not a valid .zim file: {src}", file=sys.stderr)
+        return 1
+
+    if args.tier == "tier1":
+        dest_dir = args.tier1_dir
+    elif args.tier == "tier2":
+        dest_dir = args.tier2_dir
+    else:
+        print("[ordnance-packs] ERROR: Only tier1 (/data/kiwix/field) and tier2 (/data/kiwix/base) are writable at runtime.", file=sys.stderr)
+        return 2
+
+    actual_sha = sha256_file(src)
+    if args.sha256 and actual_sha != args.sha256.lower():
+        print(f"[ordnance-packs] ERROR: SHA-256 mismatch: expected {args.sha256}, got {actual_sha}", file=sys.stderr)
+        return 3
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / src.name
+    tmp = dest.with_suffix(".zim.tmp")
+    shutil.copy2(src, tmp)
+    os.chmod(tmp, 0o644)
+    tmp.replace(dest)
+    (dest_dir / f"{src.name}.sha256").write_text(f"{actual_sha}  {src.name}\n", encoding="utf-8")
+    print(f"[ordnance-packs] Installed {dest} (tier={args.tier}, sha256={actual_sha[:16]}...)")
+
+    if not args.no_reindex:
+        return trigger_reindex(args.reindex_bin)
+    return 0
+
+
+def cmd_verify(cfg: Ordnancefile, args: argparse.Namespace) -> int:
+    inv = scan_inventory(args.tier0_dir, args.tier1_dir, args.tier2_dir, args.usb_dir, verify_hashes=True)
+    mismatches = [r for r in inv if r["sha256_status"] == "mismatch"]
+    for r in inv:
+        print(f"[{r['sha256_status'].upper():12s}] [{r['tier'].upper():5s}] {r['filename']} ({r['sha256'][:16]}...)")
+    if mismatches:
+        print(f"[ordnance-packs] ERROR: {len(mismatches)} ZIM checksum mismatch(es) detected!", file=sys.stderr)
+        return 1
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="OrdnanceOS Tiered ZIM Pack Manager (ordnance-packs)")
+    parser.add_argument(
+        "--ordnancefile",
+        type=Path,
+        default=Path("/etc/ordnance/Ordnancefile"),
+        help="Path to Ordnancefile (defaults to /etc/ordnance/Ordnancefile)",
+    )
+    parser.add_argument("--tier0-dir", type=Path, default=DEFAULT_TIER0_DIR)
+    parser.add_argument("--tier1-dir", type=Path, default=DEFAULT_TIER1_DIR)
+    parser.add_argument("--tier2-dir", type=Path, default=DEFAULT_TIER2_DIR)
+    parser.add_argument("--usb-dir", type=Path, default=DEFAULT_USB_DIR)
+    parser.add_argument("--reindex-bin", default=DEFAULT_REINDEX_BIN)
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_val = sub.add_parser("validate", help="Validate Ordnancefile [knowledge] and [knowledge.packs] schema")
+    p_val.add_argument("--json", action="store_true")
+
+    p_stat = sub.add_parser("status", help="Show installed ZIMs across tiers vs configured Ordnancefile packs")
+    p_stat.add_argument("--json", action="store_true")
+    p_stat.add_argument("--verify-sha", action="store_true")
+
+    p_inst = sub.add_parser("install", help="Atomically install a local ZIM into Tier 1 or Tier 2 and reindex")
+    p_inst.add_argument("zim_file", help="Path to .zim archive to install")
+    p_inst.add_argument("--tier", choices=["tier1", "tier2"], default="tier1")
+    p_inst.add_argument("--sha256", default="", help="Optional expected SHA-256 hex digest")
+    p_inst.add_argument("--no-reindex", action="store_true")
+
+    sub.add_parser("verify", help="Verify SHA-256 integrity of all mounted ZIM packs")
+    sub.add_parser("reindex", help="Trigger atomic tmpfs library.xml rebuild via ordnance-kiwix-reindex")
+
+    args = parser.parse_args()
+
+    ord_path = args.ordnancefile
+    if not ord_path.exists() and (REPO_ROOT / "Ordnancefile.example").exists():
+        ord_path = REPO_ROOT / "Ordnancefile.example"
+
+    try:
+        cfg = load_ordnancefile(ord_path)
+    except (OSError, OrdnancefileError) as exc:
+        print(f"[ordnance-packs] ERROR loading {ord_path}: {exc}", file=sys.stderr)
+        return 1
+
+    if args.command == "validate":
+        if args.json:
+            from dataclasses import asdict
+            print(json.dumps(asdict(cfg), indent=2))
+        else:
+            print(f"[ordnance-packs] Ordnancefile valid: {ord_path}")
+        return 0
+    if args.command == "status":
+        return cmd_status(cfg, args)
+    if args.command == "install":
+        return cmd_install(cfg, args)
+    if args.command == "verify":
+        return cmd_verify(cfg, args)
+    if args.command == "reindex":
+        return trigger_reindex(args.reindex_bin)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

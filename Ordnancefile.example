@@ -1,0 +1,43 @@
+# OrdnanceOS Node Configuration Manifest (Ordnancefile)
+# Public infrastructure & pack configuration only.
+# OPSEC: Operator callsigns, keys, filled ICS-205s, and private repeaters MUST stay
+# inside LUKS2-encrypted /data/ordnance-local/operator.toml (never in Ordnancefile).
+
+[node]
+hostname = "ordnance-field-01"
+arch = "arm64"           # "arm64" (Raspberry Pi 5) or "x86_64" (Ubuntu GNOME/MATE)
+profile = "field-node"   # "field-node" | "eoc-base" | "handheld"
+
+[network]
+lan_ip = "10.88.0.1"
+domain = "ordnance.local"
+
+[emcon]
+default_mode = "EMCON-NORMAL"  # "EMCON-NORMAL" | "EMCON-SILENT"
+redlight_default = false
+
+[knowledge]
+enabled = true
+serve_lan = true
+dns_alias = "wiki.ordnance.local"
+bind_address = "127.0.0.1"
+bind_port = 8088
+tier0_core = "/usr/share/ordnance/zims/ordnance-doctrine-core.zim"
+nomad_coexistence = true
+nomad_shared_dir = "/data/kiwix"
+opsec_local_dir = "/data/ordnance-local"
+
+[knowledge.packs]
+tier1 = [
+  "ordnance-doctrine-pdfs",
+  "wikimed_en_all_maxi",
+  "wikipedia_en_top_nopic",
+  "ifixit_en_all",
+  "appropedia_en_all",
+]
+tier2 = [
+  "wikipedia_en_all_maxi",
+  "wikivoyage_en_all",
+  "stackexchange_en_electronics",
+  "gutenberg_en_all",
+]

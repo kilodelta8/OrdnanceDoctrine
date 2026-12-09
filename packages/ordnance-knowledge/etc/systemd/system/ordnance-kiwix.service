@@ -1,0 +1,53 @@
+[Unit]
+Description=OrdnanceOS Offline Knowledge Base (kiwix-serve)
+Documentation=file:///usr/share/doc/ordnance-knowledge/README.md
+After=local-fs.target systemd-tmpfiles-setup.service
+Wants=local-fs.target
+
+[Service]
+Type=simple
+User=ordnance-kiwix
+Group=ordnance-kiwix
+RuntimeDirectory=ordnance-kiwix
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+
+# Hardening & 3-partition overlayroot / power-cut safety
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+# Tier 0 rootfs is required; Tier 1/2 (/data/kiwix) and USB media are optional (-)
+ReadOnlyPaths=/usr/share/ordnance/zims -/data/kiwix -/media/ordnance-usb
+ReadWritePaths=/run/ordnance-kiwix
+
+# Atomically build /run/ordnance-kiwix/library.xml in tmpfs prior to start
+ExecStartPre=/usr/local/bin/ordnance-kiwix-reindex --no-signal
+
+# Bind strictly to loopback with --blockexternal (LAN access mediated by nginx + EMCON)
+ExecStart=/usr/bin/kiwix-serve \
+  --address=127.0.0.1 \
+  --port=8088 \
+  --threads=4 \
+  --blockexternal \
+  --monitorLibrary \
+  --library /run/ordnance-kiwix/library.xml
+
+# Reload rebuilds tmpfs library.xml atomically and signals kiwix-serve
+ExecReload=/usr/local/bin/ordnance-kiwix-reindex --no-signal
+ExecReload=/bin/kill -HUP $MAINPID
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

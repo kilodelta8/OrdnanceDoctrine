@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section aria-labelledby="quick-launch-heading">
+  <h1 id="quick-launch-heading">Field Doctrine &amp; Civil Defense Dashboard</h1>
+  <p class="card-desc">
+    Immediate offline access to NIMS/ICS, AUXCOMM, DSCA / State Defense Force authorities, Tactical Signal &amp; HF/CW charts,
+    Land Navigation (MGRS), and Field Trauma / Survival doctrine. Use Kiwix full-text search above for instant lookup across all documents.
+  </p>
+
+  <div class="grid">
+    <article class="card">
+      <h2 class="card-title">
+        <span>Interactive ICS Forms</span>
+        <span class="badge">FILLABLE</span>
+      </h2>
+      <p class="card-desc">Offline fillable ICS 201, ICS 205 (Radio Comms Plan), ICS 205A, ICS 213 (General Message), ICS 214 (Activity Log), and ICS 309 (Comms Log) with JSON export &amp; print layout.</p>
+      <ul class="card-links">
+        <li><a href="ics-forms.html#ics-205">Open ICS 205 — Incident Radio Communications Plan</a></li>
+        <li><a href="ics-forms.html#ics-213">Open ICS 213 — General Message</a></li>
+        <li><a href="ics-forms.html#ics-214">Open ICS 214 — Activity Log</a> &middot; <a href="ics-forms.html#ics-309">ICS 309 — Comms Log</a></li>
+      </ul>
+    </article>
+
+    {% for card in curated_cards %}
+    <article class="card">
+      <h2 class="card-title">
+        <a href="manuals/{{ card.id }}.html">{{ card.title }}</a>
+        <span class="badge">{{ card.short_code }}</span>
+      </h2>
+      <p class="card-desc">{{ card.summary }}</p>
+      <ul class="card-links">
+        <li><a href="manuals/{{ card.id }}.html">Open Quick-Reference Guide &rarr;</a></li>
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="categories-heading">
+  <h2 id="categories-heading">Doctrine Categories &amp; Reference Corpus</h2>
+  <div class="grid">
+    {% for cat in categories %}
+    <article class="card">
+      <h3 class="card-title">
+        <a href="categories/{{ cat.id }}.html">{{ cat.title }}</a>
+        <span class="badge">{{ cat.doc_count }} DOCS</span>
+      </h3>
+      <p class="card-desc">{{ cat.description }}</p>
+      <ul class="card-links">
+        {% for doc in cat.docs %}
+        <li>
+          <a href="manuals/{{ doc.id }}.html">{{ doc.short_code }} — {{ doc.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

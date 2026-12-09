@@ -1,0 +1,23 @@
+Source: ordnance-knowledge
+Section: utils
+Priority: optional
+Maintainer: OrdnanceOS Engineering <maintainers@ordnanceos.local>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: ordnance-knowledge
+Architecture: all
+Depends: ${misc:Depends}, kiwix-tools, nginx, libxml2-utils, systemd, adduser
+Recommends: dnsmasq
+Description: OrdnanceOS Offline Knowledge Base runtime (kiwix-serve + EMCON/Red-Light Nginx)
+ Power-cut-safe, air-gapped Kiwix ZIM server runtime for OrdnanceOS nodes
+ (Raspberry Pi 5 arm64 and Ubuntu GNOME/MATE x86_64).
+ .
+ Features:
+  * 3-partition overlayroot safety (Tier 0 read-only rootfs survives /data wipe)
+  * Atomic tmpfs library.xml generation validated via xmllint
+  * USB hotplug ZIM auto-indexing via udev + systemd
+  * Nginx reverse proxy for wiki.ordnance.local with EMCON-SILENT and
+    universal Red-Light Night Vision CSS sub_filter injection
+  * Project NOMAD bind-mount coexistence without ZIM duplication

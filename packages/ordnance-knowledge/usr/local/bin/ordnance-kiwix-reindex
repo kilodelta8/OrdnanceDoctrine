@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# OrdnanceOS Atomic Kiwix Library Reindexer
+# Scans Tier 0 (read-only rootfs), Tier 1 (/data/kiwix/field), Tier 2 (/data/kiwix/base),
+# and Removable USB (/media/ordnance-usb/zims), generates /run/ordnance-kiwix/library.xml
+# atomically in tmpfs, validates with xmllint --noout, and signals ordnance-kiwix.service.
+
+ORDNANCE_TIER0_DIR="${ORDNANCE_TIER0_DIR:-/usr/share/ordnance/zims}"
+ORDNANCE_TIER1_DIR="${ORDNANCE_TIER1_DIR:-/data/kiwix/field}"
+ORDNANCE_TIER2_DIR="${ORDNANCE_TIER2_DIR:-/data/kiwix/base}"
+ORDNANCE_USB_DIR="${ORDNANCE_USB_DIR:-/media/ordnance-usb/zims}"
+ORDNANCE_RUN_DIR="${ORDNANCE_RUN_DIR:-/run/ordnance-kiwix}"
+ORDNANCE_LIBRARY_XML="${ORDNANCE_LIBRARY_XML:-${ORDNANCE_RUN_DIR}/library.xml}"
+ORDNANCE_KIWIX_SERVICE="${ORDNANCE_KIWIX_SERVICE:-ordnance-kiwix.service}"
+KIWIX_MANAGE_BIN="${KIWIX_MANAGE_BIN:-kiwix-manage}"
+
+SEND_SIGNAL=1
+for arg in "$@"; do
+  case "${arg}" in
+    --no-signal|--no-reload)
+      SEND_SIGNAL=0
+      ;;
+    --help|-h)
+      echo "Usage: ordnance-kiwix-reindex [--no-signal]"
+      exit 0
+      ;;
+    *)
+      echo "[ordnance-kiwix-reindex] Unknown argument: ${arg}" >&2
+      exit 2
+      ;;
+  esac
+done
+
+log() {
+  echo "[ordnance-kiwix-reindex] $*" >&2
+}
+
+if ! command -v xmllint >/dev/null 2>&1; then
+  log "ERROR: xmllint (libxml2-utils) is required for atomic XML validation."
+  exit 127
+fi
+
+if ! command -v "${KIWIX_MANAGE_BIN}" >/dev/null 2>&1; then
+  log "ERROR: ${KIWIX_MANAGE_BIN} (kiwix-tools) not found on PATH."
+  exit 127
+fi
+
+mkdir -p "${ORDNANCE_RUN_DIR}"
+TMP_XML="$(mktemp "${ORDNANCE_RUN_DIR}/library.xml.tmp.XXXXXX")"
+
+cleanup() {
+  if [[ -n "${TMP_XML:-}" && -f "${TMP_XML}" ]]; then
+    rm -f "${TMP_XML}"
+  fi
+}
+trap cleanup EXIT
+
+# Initialize a valid empty Kiwix library document so even 0-ZIM edge cases remain valid XML
+cat > "${TMP_XML}" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<library version="20110515">
+</library>
+XML
+
+# Deduplicate by canonical path so NOMAD bind-mounts or symlinks never duplicate ZIM entries
+SEEN_REALPATHS="|"
+INDEXED_COUNT=0
+FAILED_COUNT=0
+
+scan_tier() {
+  local tier_label="$1"
+  local dir_path="$2"
+
+  if [[ ! -d "${dir_path}" ]]; then
+    log "Tier ${tier_label}: directory absent or unmounted (${dir_path}) — skipping cleanly."
+    return 0
+  fi
+
+  local zim_file
+  while IFS= read -r -d '' zim_file; do
+    local canonical
+    if command -v readlink >/dev/null 2>&1; then
+      canonical="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${zim_file}" 2>/dev/null || echo "${zim_file}")"
+    else
+      canonical="${zim_file}"
+    fi
+
+    if [[ "${SEEN_REALPATHS}" == *"|${canonical}|"* ]]; then
+      log "Tier ${tier_label}: skipping duplicate canonical ZIM ${zim_file}"
+      continue
+    fi
+
+    if [[ ! -r "${zim_file}" || ! -s "${zim_file}" ]]; then
+      log "WARN: Tier ${tier_label} unreadable or empty ZIM skipped: ${zim_file}"
+      FAILED_COUNT=$((FAILED_COUNT + 1))
+      continue
+    fi
+
+    if "${KIWIX_MANAGE_BIN}" "${TMP_XML}" add "${zim_file}" >/dev/null 2>&1; then
+      SEEN_REALPATHS="${SEEN_REALPATHS}${canonical}|"
+      INDEXED_COUNT=$((INDEXED_COUNT + 1))
+      log "Tier ${tier_label}: indexed $(basename "${zim_file}")"
+    else
+      # Never let a corrupted Tier 1/2/USB ZIM prevent Tier 0 from serving
+      log "WARN: Tier ${tier_label} kiwix-manage rejected ${zim_file}; continuing."
+      FAILED_COUNT=$((FAILED_COUNT + 1))
+    fi
+  done < <(find -L "${dir_path}" -maxdepth 2 -type f -name '*.zim' -print0 2>/dev/null | sort -z)
+}
+
+scan_tier "0 (RootFS Core)" "${ORDNANCE_TIER0_DIR}"
+scan_tier "1 (Field Pack)" "${ORDNANCE_TIER1_DIR}"
+scan_tier "2 (Base Archive)" "${ORDNANCE_TIER2_DIR}"
+scan_tier "USB (Removable)" "${ORDNANCE_USB_DIR}"
+
+# Strict XML validation before atomic swap
+xmllint --noout "${TMP_XML}"
+chmod 0644 "${TMP_XML}"
+mv -f "${TMP_XML}" "${ORDNANCE_LIBRARY_XML}"
+TMP_XML=""
+
+log "Atomic swap complete: ${ORDNANCE_LIBRARY_XML} (${INDEXED_COUNT} ZIMs indexed, ${FAILED_COUNT} skipped)."
+
+if [[ "${SEND_SIGNAL}" -eq 1 ]] && command -v systemctl >/dev/null 2>&1; then
+  if systemctl is-active --quiet "${ORDNANCE_KIWIX_SERVICE}" 2>/dev/null; then
+    systemctl kill -s HUP --kill-who=main "${ORDNANCE_KIWIX_SERVICE}" 2>/dev/null || true
+    log "Sent SIGHUP to ${ORDNANCE_KIWIX_SERVICE}."
+  fi
+fi

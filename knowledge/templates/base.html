@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }} — {{ site_title }}</title>
+  <link rel="icon" type="image/png" href="{{ root_prefix }}static/icons/favicon-48.png">
+  <link rel="stylesheet" href="{{ root_prefix }}static/css/ordnance.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ root_prefix }}index.html">
+        <img src="{{ root_prefix }}static/icons/favicon-48.png" alt="OrdnanceOS 1776 Emblem">
+        <span>
+          OrdnanceOS Doctrine
+          <span class="brand-sub">TIER-0 AIR-GAPPED KNOWLEDGE BASE · v{{ version }}</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="{{ root_prefix }}index.html">Dashboard</a>
+        <a class="nav-link" href="{{ root_prefix }}ics-forms.html">ICS Forms</a>
+        {% for cat in categories %}
+        <a class="nav-link" href="{{ root_prefix }}categories/{{ cat.id }}.html">{{ cat.short_title }}</a>
+        {% endfor %}
+        <button id="toggle-redlight" class="btn btn-primary" type="button" aria-pressed="false">Mode: Tactical Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-strip">
+      <span><strong>OFFLINE DOCTRINE ARCHIVE</strong> — 100% Air-Gapped · Public Domain (17 U.S.C. § 105) · Zero External Assets</span>
+      <span><span class="badge">OPSEC</span> Keep unit callsigns &amp; filled forms in <code>/data/ordnance-local/</code></span>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    OrdnanceOS Offline Knowledge Base ({{ version }}) · Baked Tier-0 RootFS Doctrine Core · Full-Text Indexed via Xapian / Kiwix
+  </footer>
+
+  <script src="{{ root_prefix }}static/js/ics-forms.js" defer></script>
+</body>
+</html>

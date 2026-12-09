@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrdnanceOS Control Center — Knowledge / Doctrine</title>
+  <style>
+    :root {
+      --bg: #0d1114; --surface: #151c22; --elev: #1c262e; --text: #e4ebf1;
+      --muted: #9fb0bf; --accent: #d9822b; --border: #2a3742; --ok: #3fb950;
+    }
+    html[data-theme="red"], html[data-theme="red"] body {
+      --bg: #000000; --surface: #0a0000; --elev: #160000; --text: #b30000;
+      --muted: #800000; --accent: #cc0000; --border: #4d0000; --ok: #b30000;
+    }
+    body { margin: 0; padding: 1.25rem; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+    .panel { max-width: 1080px; margin: 0 auto; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 1rem 0 1.5rem; }
+    .btn { display: inline-block; padding: 0.55rem 0.9rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--elev); color: var(--text); font-weight: 700; text-decoration: none; cursor: pointer; }
+    .btn:hover { opacity: 0.9; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.9rem; }
+    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 3px; border: 1px solid var(--accent); font-family: monospace; font-size: 0.72rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; font-size: 0.9rem; }
+    th { background: var(--elev); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="header">
+      <div>
+        <h1 style="margin:0;">Knowledge / Doctrine Archive</h1>
+        <span class="muted">Local Kiwix Endpoint: <code>http://127.0.0.1:8088</code> · Tactical LAN Alias: <code>http://wiki.ordnance.local</code></span>
+      </div>
+      <div>
+        <button class="btn" id="btn-reindex" type="button">Reindex &amp; Mount USB ZIMs</button>
+        <button class="btn" id="btn-redlight" type="button">Toggle Red-Light NV</button>
+      </div>
+    </div>
+
+    <h2>Quick-Launch (Local Loopback)</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="badge">TIER 0</span>
+        <h3>ICS Forms</h3>
+        <p class="muted">Offline fillable ICS 201, 205, 205A, 213, 214, and 309.</p>
+        <a class="btn" href="http://127.0.0.1:8088/content/ordnance-doctrine-core/ics-forms.html">Open ICS Forms</a>
+      </div>
+      <div class="card">
+        <span class="badge">TIER 0</span>
+        <h3>AUXCOMM FOG</h3>
+        <p class="muted">COML check-in, Net Control scripts, Winlink/Mesh/CW handoff.</p>
+        <a class="btn" href="http://127.0.0.1:8088/content/ordnance-doctrine-core/manuals/auxcomm-fog-checklist.html">Open AUXCOMM FOG</a>
+      </div>
+      <div class="card">
+        <span class="badge">TIER 0</span>
+        <h3>HF / CW / EAM Charts</h3>
+        <p class="muted">CW prosigns, Q-codes, WWV/CHU beacons, NVIS &amp; POTA bands.</p>
+        <a class="btn" href="http://127.0.0.1:8088/content/ordnance-doctrine-core/manuals/hf-cw-eam-charts.html">Open HF/CW Charts</a>
+      </div>
+      <div class="card">
+        <span class="badge">TIER 1</span>
+        <h3>WikiMed</h3>
+        <p class="muted">Offline Medical Encyclopedia mounted in <code>/data/kiwix/field/</code>.</p>
+        <a class="btn" href="http://127.0.0.1:8088/content/wikimed_en_all_maxi/">Open WikiMed</a>
+      </div>
+    </div>
+
+    <h2>Active ZIM Inventory</h2>
+    <p id="reindex-status" class="muted">OPSEC Separation: All personal operator configs and filled ICS-205s stay in LUKS2-encrypted <code>/data/ordnance-local/</code>.</p>
+    <table>
+      <thead>
+        <tr><th>Tier</th><th>Archive File</th><th>Size</th><th>SHA-256 Status</th></tr>
+      </thead>
+      <tbody id="zim-tbody">
+        <tr>
+          <td><span class="badge">TIER 0 · ROOTFS</span></td>
+          <td><code>ordnance-doctrine-core.zim</code></td>
+          <td>Read-Only RootFS</td>
+          <td>Core Baked Archive</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      var btnRed = document.getElementById("btn-redlight");
+      btnRed.addEventListener("click", function () {
+        if (document.documentElement.getAttribute("data-theme") === "red") {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
+          document.documentElement.setAttribute("data-theme", "red");
+        }
+      });
+      var btnReindex = document.getElementById("btn-reindex");
+      var statusEl = document.getElementById("reindex-status");
+      btnReindex.addEventListener("click", function () {
+        statusEl.textContent = "Invoking OrdnanceBus knowledge.reindex (/usr/local/bin/ordnance-kiwix-reindex)...";
+        fetch("/api/knowledge/reindex", { method: "POST" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) { statusEl.textContent = data.message || "Reindex complete."; })
+          .catch(function () { statusEl.textContent = "Local Control Center API not attached; run ordnance-kiwix-reindex via CLI or GTK panel."; });
+      });
+    })();
+  </script>
+</body>
+</html>

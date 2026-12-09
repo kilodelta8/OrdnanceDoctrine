@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ root_prefix }}index.html">&larr; Back to Dashboard</a></p>
+<h1>{{ category.title }}</h1>
+<p class="card-desc">{{ category.description }}</p>
+
+<div class="grid">
+  {% for doc in docs %}
+  <article class="card">
+    <h2 class="card-title">
+      <a href="{{ root_prefix }}manuals/{{ doc.id }}.html">{{ doc.title }}</a>
+      <span class="badge">{{ doc.short_code }}</span>
+    </h2>
+    <p class="card-desc">{{ doc.summary }}</p>
+    <ul class="card-links">
+      <li><a href="{{ root_prefix }}manuals/{{ doc.id }}.html">Read HTML5 Document &rarr;</a></li>
+      {% if doc.pdf_href %}
+      <li><a href="{{ doc.pdf_href }}">Original Government PDF (Tier-1 Field Pack)</a></li>
+      {% endif %}
+    </ul>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

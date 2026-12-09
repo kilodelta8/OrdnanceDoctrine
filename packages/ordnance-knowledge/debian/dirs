@@ -1,0 +1,9 @@
+usr/local/bin
+usr/share/ordnance/zims
+usr/share/ordnance/static
+usr/share/ordnance/nomad
+usr/lib/tmpfiles.d
+etc/dnsmasq.d
+etc/nginx/sites-available
+etc/systemd/system
+etc/udev/rules.d

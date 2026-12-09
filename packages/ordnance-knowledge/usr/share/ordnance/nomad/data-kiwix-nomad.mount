@@ -1,0 +1,14 @@
+[Unit]
+Description=Bind-mount shared /data/kiwix for Project NOMAD coexistence (no ZIM duplication)
+After=data.mount
+ConditionPathExists=/data/kiwix
+ConditionPathExists=/var/lib/nomad/kiwix
+
+[Mount]
+What=/data/kiwix
+Where=/var/lib/nomad/kiwix
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=multi-user.target

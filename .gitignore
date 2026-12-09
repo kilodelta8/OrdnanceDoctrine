@@ -1,0 +1,26 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Knowledge ZIM build outputs & cached PDFs
+knowledge/build/
+
+# C++ build artifacts
+ordnanced/build/
+
+# Debian build outputs
+packages/ordnance-knowledge/debian/.debhelper/
+packages/ordnance-knowledge/debian/files
+packages/ordnance-knowledge/debian/ordnance-knowledge/
+packages/ordnance-knowledge/debian/ordnance-knowledge.substvars
+packages/ordnance-knowledge/debian/*.debhelper.log
+packages/*.deb
+packages/*.buildinfo
+packages/*.changes
+packages/*.tar.*
+packages/*.dsc
+
+# OS junk
+.DS_Store

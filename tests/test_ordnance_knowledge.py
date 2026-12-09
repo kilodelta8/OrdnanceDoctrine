@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Comprehensive verification suite for OrdnanceOS Offline Knowledge Base (ordnance-knowledge)."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "ordnance-control-center"))
+sys.path.insert(0, str(REPO_ROOT / "ordnanced" / "python"))
+
+from knowledge_backend import KnowledgeInventoryService  # noqa: E402
+from ordnance_knowledge_bus import OrdnanceKnowledgeBus  # noqa: E402
+from ordnancefile.schema import OrdnancefileError, load_ordnancefile, validate_ordnancefile  # noqa: E402
+
+
+class TestOrdnancefileSchema(unittest.TestCase):
+    def test_example_ordnancefile_valid(self):
+        cfg = load_ordnancefile(REPO_ROOT / "Ordnancefile.example")
+        self.assertEqual(cfg.knowledge.dns_alias, "wiki.ordnance.local")
+        self.assertEqual(cfg.knowledge.bind_address, "127.0.0.1")
+        self.assertEqual(cfg.knowledge.bind_port, 8088)
+        self.assertIn("wikimed_en_all_maxi", cfg.knowledge.packs.tier1)
+        self.assertIn("wikipedia_en_all_maxi", cfg.knowledge.packs.tier2)
+
+    def test_rejects_non_loopback_bind(self):
+        with self.assertRaises(OrdnancefileError):
+            validate_ordnancefile({"knowledge": {"bind_address": "0.0.0.0"}})
+
+    def test_rejects_opsec_overlap(self):
+        with self.assertRaises(OrdnancefileError):
+            validate_ordnancefile({"knowledge": {"opsec_local_dir": "/data/kiwix/private"}})
+
+    def test_rejects_non_rootfs_tier0(self):
+        with self.assertRaises(OrdnancefileError):
+            validate_ordnancefile({"knowledge": {"tier0_core": "/data/kiwix/core.zim"}})
+
+    def test_rejects_duplicate_tier1_tier2_pack(self):
+        with self.assertRaises(OrdnancefileError):
+            validate_ordnancefile(
+                {"knowledge": {"packs": {"tier1": ["wikimed_en_all_maxi"], "tier2": ["wikimed_en_all_maxi"]}}}
+            )
+
+
+class TestOrdnanceKnowledgeBus(unittest.TestCase):
+    def test_search_and_emcon_redlight_hooks(self):
+        def fake_kiwix_get(url: str, _timeout: float) -> bytes:
+            if "/search?" in url:
+                return (
+                    "<html><body><ul>"
+                    '<li><a href="/content/ordnance-doctrine-core/ics-forms.html">ICS 205 Radio Plan</a>'
+                    "<cite>Fillable ICS 205 Incident Radio Communications Plan</cite></li>"
+                    '<li><a href="/content/ordnance-doctrine-core/manuals/auxcomm-fog-checklist.html">AUXCOMM FOG</a>'
+                    "<cite>COML integration and ICS 205 workflow</cite></li>"
+                    "</ul></body></html>"
+                ).encode("utf-8")
+            if "/catalog/v2/entries" in url:
+                return (
+                    '<?xml version="1.0" encoding="UTF-8"?>'
+                    '<feed xmlns="http://www.w3.org/2005/Atom">'
+                    "<entry><id>urn:uuid:ordnance-core</id>"
+                    "<title>OrdnanceOS Tactical &amp; Civil Defense Doctrine</title>"
+                    "<name>ordnance-doctrine-core</name>"
+                    "<language>eng</language>"
+                    "<summary>Offline civil defense and ICS doctrine</summary></entry>"
+                    "</feed>"
+                ).encode("utf-8")
+            raise OSError(f"Unexpected URL: {url}")
+
+        with tempfile.TemporaryDirectory() as td:
+            reloads = []
+            bus = OrdnanceKnowledgeBus(
+                kiwix_base_url="http://127.0.0.1:8088",
+                run_dir=Path(td),
+                nginx_reloader=lambda: (reloads.append(True), True)[1],
+                http_getter=fake_kiwix_get,
+            )
+            resp = bus.dispatch({"method": "knowledge.search", "query": "ICS 205", "limit": 5})
+            self.assertTrue(resp["ok"], resp)
+            self.assertEqual(resp["total_returned"], 2)
+            self.assertEqual(resp["catalog_books"], 1)
+            self.assertEqual(resp["results"][0]["book"], "ordnance-doctrine-core")
+
+            emcon_res = bus.dispatch({"method": "emcon.set", "mode": "EMCON-SILENT"})
+            self.assertTrue(emcon_res["ok"])
+            emcon_txt = (Path(td) / "emcon-wiki.conf").read_text(encoding="utf-8")
+            self.assertIn("deny all;", emcon_txt)
+            self.assertIn("allow 127.0.0.1;", emcon_txt)
+
+            red_res = bus.dispatch({"method": "theme.redlight.set", "enabled": True})
+            self.assertTrue(red_res["ok"])
+            red_txt = (Path(td) / "theme-wiki.conf").read_text(encoding="utf-8")
+            self.assertIn('sub_filter \'<html\' \'<html data-theme="red"\';', red_txt)
+            self.assertIn("/_ordnance/redlight.css", red_txt)
+            self.assertEqual(len(reloads), 2)
+
+
+class TestControlCenterAndPacks(unittest.TestCase):
+    def test_inventory_sha256_and_quick_launch(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            t0, t1, t2, usb = root / "t0", root / "t1", root / "t2", root / "usb"
+            for d in (t0, t1, t2, usb):
+                d.mkdir()
+
+            core_zim = t0 / "ordnance-doctrine-core.zim"
+            core_zim.write_bytes(b"ZIM-CORE-DATA")
+            core_sha = hashlib.sha256(b"ZIM-CORE-DATA").hexdigest()
+            (t0 / "SHA256SUMS").write_text(f"{core_sha}  ordnance-doctrine-core.zim\n", encoding="utf-8")
+
+            wikimed = t1 / "wikimed_en_all_maxi_2026-12.zim"
+            wikimed.write_bytes(b"ZIM-WIKIMED-DATA")
+
+            svc = KnowledgeInventoryService(tier0_dir=t0, tier1_dir=t1, tier2_dir=t2, usb_dir=usb)
+            inv = svc.list_inventory(compute_sha256=True)
+            self.assertEqual(len(inv), 2)
+            self.assertEqual(inv[0].sha256_status, "VERIFIED")
+            self.assertEqual(inv[0].tier, "tier0")
+
+            actions = {a.id: a for a in svc.quick_launch_actions(inv)}
+            self.assertTrue(actions["ics-forms"].available)
+            self.assertTrue(actions["auxcomm-fog"].available)
+            self.assertTrue(actions["hf-cw-eam"].available)
+            self.assertTrue(actions["wikimed"].available)
+            for act in actions.values():
+                self.assertTrue(act.url.startswith("http://127.0.0.1:8088/"))
+
+    def test_ordnance_packs_install_and_verify(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            t0, t1, t2, usb = root / "t0", root / "t1", root / "t2", root / "usb"
+            t0.mkdir()
+            src_zim = root / "ifixit_en_all.zim"
+            src_zim.write_bytes(b"ZIM-IFIXIT-PAYLOAD")
+            expected_sha = hashlib.sha256(b"ZIM-IFIXIT-PAYLOAD").hexdigest()
+
+            cmd_base = [
+                sys.executable,
+                str(REPO_ROOT / "tools" / "ordnance-packs"),
+                "--ordnancefile",
+                str(REPO_ROOT / "Ordnancefile.example"),
+                "--tier0-dir",
+                str(t0),
+                "--tier1-dir",
+                str(t1),
+                "--tier2-dir",
+                str(t2),
+                "--usb-dir",
+                str(usb),
+            ]
+            # Bad checksum must fail
+            bad = subprocess.run(
+                [*cmd_base, "install", str(src_zim), "--tier", "tier1", "--sha256", "0" * 64, "--no-reindex"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(bad.returncode, 0)
+
+            # Good checksum must succeed and verify cleanly
+            good = subprocess.run(
+                [*cmd_base, "install", str(src_zim), "--tier", "tier1", "--sha256", expected_sha, "--no-reindex"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(good.returncode, 0, good.stderr)
+            ver = subprocess.run([*cmd_base, "verify"], capture_output=True, text=True)
+            self.assertEqual(ver.returncode, 0, ver.stderr)
+            self.assertIn("VERIFIED", ver.stdout)
+
+
+class TestAtomicReindexResilience(unittest.TestCase):
+    def test_tier0_survives_missing_data_and_deduplicates_nomad_symlinks(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            t0, t1, run = root / "tier0", root / "tier1", root / "run"
+            t0.mkdir()
+            t1.mkdir()
+            core = t0 / "ordnance-doctrine-core.zim"
+            core.write_bytes(b"ZIM-CORE")
+            # Symlink duplicate in Tier 1 (simulating NOMAD bind/symlink overlap)
+            (t1 / "dup-core.zim").symlink_to(core)
+
+            mock_km = root / "mock-kiwix-manage"
+            mock_km.write_text(
+                "#!/usr/bin/env python3\n"
+                "import sys, xml.etree.ElementTree as ET\n"
+                "lib, cmd, zim = sys.argv[1], sys.argv[2], sys.argv[3]\n"
+                "tree = ET.parse(lib)\n"
+                "ET.SubElement(tree.getroot(), 'book', {'path': zim})\n"
+                "tree.write(lib, encoding='utf-8', xml_declaration=True)\n",
+                encoding="utf-8",
+            )
+            mock_km.chmod(0o755)
+
+            env = os.environ.copy()
+            env.update(
+                {
+                    "ORDNANCE_TIER0_DIR": str(t0),
+                    "ORDNANCE_TIER1_DIR": str(t1),
+                    "ORDNANCE_TIER2_DIR": str(root / "missing_tier2"),
+                    "ORDNANCE_USB_DIR": str(root / "missing_usb"),
+                    "ORDNANCE_RUN_DIR": str(run),
+                    "ORDNANCE_LIBRARY_XML": str(run / "library.xml"),
+                    "KIWIX_MANAGE_BIN": str(mock_km),
+                }
+            )
+            res = subprocess.run(
+                [str(REPO_ROOT / "packages/ordnance-knowledge/usr/local/bin/ordnance-kiwix-reindex"), "--no-signal"],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            xml_text = (run / "library.xml").read_text(encoding="utf-8")
+            # Deduplication ensures core ZIM appears exactly once
+            self.assertEqual(xml_text.count("<book "), 1)
+            self.assertIn("ordnance-doctrine-core.zim", xml_text)
+
+
+class TestRenderedKnowledgeSite(unittest.TestCase):
+    def test_zero_external_urls_and_core_search_terms(self):
+        html_core = REPO_ROOT / "knowledge" / "build" / "html_core"
+        if not html_core.is_dir():
+            subprocess.run(
+                ["make", "-C", str(REPO_ROOT / "knowledge"), "render", "OFFLINE_CURATED_ONLY=1"],
+                check=True,
+            )
+        leak_re = re.compile(r"https?://|//cdn\.|fonts\.googleapis", re.IGNORECASE)
+        corpus_text = []
+        for path in html_core.rglob("*"):
+            if path.is_file() and path.suffix in {".html", ".css", ".js"}:
+                content = path.read_text(encoding="utf-8")
+                self.assertIsNone(leak_re.search(content), f"External URL leak detected in {path}")
+                corpus_text.append(content)
+        joined = "\n".join(corpus_text)
+        for term in ("ICS 205", "AUXCOMM", "DSCA", "MGRS", "tourniquet"):
+            self.assertIn(term.lower(), joined.lower(), f"Missing mandatory search term: {term}")
+
+
+if __name__ == "__main__":
+    unittest.main()
