@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: ordnance-kiwix-reindex
+# @description: Power-cut-safe atomic Kiwix library reindexer for OrdnanceOS. Scans Tier 0 (rootfs), Tier 1 (/data/kiwix/field), Tier 2 (/data/kiwix/base), and USB hotplug media, deduplicates NOMAD bind-mounts, validates via xmllint --noout, swaps /run/ordnance-kiwix/library.xml in tmpfs, and signals ordnance-kiwix.service.
+# @andMore: License: GPL-3.0; Dependencies: kiwix-tools (kiwix-manage), libxml2-utils (xmllint), systemd; Target: arm64 (RPi 5) / x86_64 (Ubuntu); Safety: Survives unmounted, corrupted, or wiped /data partition while keeping Tier 0 online.
+#==========================================
 set -euo pipefail
 
 # OrdnanceOS Atomic Kiwix Library Reindexer

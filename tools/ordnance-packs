@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""ordnance-packs — Tiered ZIM pack manager for OrdnanceOS Offline Knowledge Base.
-
-Reads [knowledge] and [knowledge.packs] from Ordnancefile, manages Tier 0 (rootfs),
-Tier 1 (/data/kiwix/field), Tier 2 (/data/kiwix/base), and removable USB ZIMs,
-verifies SHA-256 digests, enforces Project NOMAD deduplication, and invokes
-ordnance-kiwix-reindex atomically after any pack update.
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: ordnance-packs
+# @description: Command-line ZIM pack manager for OrdnanceOS. Validates Ordnancefile [knowledge.packs], installs and SHA-256 verifies Tier-1/Tier-2 ZIM archives atomically, deduplicates Project NOMAD mounts, and triggers ordnance-kiwix-reindex.
+# @andMore: License: GPL-3.0; Dependencies: Python 3.11+, ordnancefile.schema, ordnance-kiwix-reindex; Target: arm64 (RPi 5) / x86_64 (Ubuntu); Usage: ordnance-packs [validate|status|install|verify|reindex].
+#==========================================
+"""@file ordnance-packs
+@brief Tiered ZIM pack manager CLI for the OrdnanceOS Offline Knowledge Base.
 """
 
 from __future__ import annotations

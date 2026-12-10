@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Download and SHA-256 verify public-domain U.S. government doctrine PDFs from manifest.toml."""
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: fetch_sources.py
+# @description: Downloads public-domain U.S. government doctrine PDFs pinned in manifest.toml, validates PDF headers and SHA-256 checksums, and caches them locally for the OrdnanceOS ZIM build pipeline.
+# @andMore: License: GPL-3.0 / Public Domain corpus; Dependencies: Python 3.11+ (tomllib or tomli); Target: arm64/x86_64/macOS build hosts; Supports --offline-curated-only and --strict-hashes for deterministic air-gapped CI builds.
+#==========================================
+"""@file fetch_sources.py
+@brief Fetch and SHA-256 verify public-domain U.S. government doctrine manuals from manifest.toml.
+"""
 
 from __future__ import annotations
 
@@ -17,10 +26,15 @@ except ModuleNotFoundError:  # pragma: no cover
     import tomli as tomllib  # type: ignore[no-redef]
 
 
+## @brief HTTP User-Agent identifying the OrdnanceOS offline doctrine archiver.
 USER_AGENT = "OrdnanceOS-KnowledgePipeline/2026.12 (+public-domain-offline-archive)"
 
 
 def sha256_file(path: Path) -> str:
+    """@brief Compute the lowercase hexadecimal SHA-256 digest of a file using 1 MiB streaming chunks.
+    @param path Filesystem path to the file to hash.
+    @return Hexadecimal SHA-256 digest string.
+    """
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
@@ -29,6 +43,12 @@ def sha256_file(path: Path) -> str:
 
 
 def download_file(url: str, dest: Path, timeout: int = 45) -> None:
+    """@brief Atomically download a remote PDF to a .part staging file, verify the %PDF- header, and rename.
+    @param url Upstream public-domain government PDF URL.
+    @param dest Destination cache file path.
+    @param timeout Network socket timeout in seconds.
+    @throws ValueError If the downloaded payload lacks a valid %PDF- magic header.
+    """
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})

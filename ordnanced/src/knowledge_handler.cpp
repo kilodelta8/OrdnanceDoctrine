@@ -1,3 +1,10 @@
+/*==========================================
+ * @author: John S. Durham
+ * @date: 12/09/2026
+ * @file: knowledge_handler.cpp
+ * @description: C++20 implementation of OrdnanceBus KnowledgeHandler: POSIX loopback HTTP/1.1 client for kiwix-serve search & OPDS catalog, atomic mkstemp+fsync+rename Nginx config writer for EMCON-SILENT & Red-Light Night Vision, and JSON-RPC dispatcher.
+ * @andMore: License: GPL-3.0; Dependencies: C++20 STL, POSIX sockets/unistd; Target: arm64/x86_64/macOS; Security: Refuses non-loopback Kiwix hosts and uses atomic rename to prevent truncated Nginx fragments on power loss.
+ *==========================================*/
 #include "ordnance/knowledge_handler.hpp"
 
 #include <arpa/inet.h>

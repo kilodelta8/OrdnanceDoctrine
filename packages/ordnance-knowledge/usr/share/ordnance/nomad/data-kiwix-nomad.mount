@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: data-kiwix-nomad.mount
+# @description: Systemd read-only bind-mount unit sharing /data/kiwix into /var/lib/nomad/kiwix so Project NOMAD and native ordnance-kiwix.service coexist with zero ZIM duplication.
+# @andMore: License: GPL-3.0; Dependencies: systemd, /data/kiwix; Target: arm64/x86_64 OrdnanceOS; See docs/project-nomad-coexistence.md for installation steps.
+#==========================================
 [Unit]
 Description=Bind-mount shared /data/kiwix for Project NOMAD coexistence (no ZIM duplication)
 After=data.mount

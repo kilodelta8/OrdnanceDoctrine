@@ -1,4 +1,11 @@
 #!/usr/bin/make -f
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: rules
+# @description: Debhelper build rules for packaging the architecture-independent ordnance-knowledge Debian runtime package (dpkg-buildpackage -us -uc).
+# @andMore: License: GPL-3.0; Dependencies: debhelper-compat (= 13); Target: arm64 & x86_64 (Architecture: all); Enforces executable 0755 permissions on /usr/local/bin/ordnance-kiwix-reindex.
+#==========================================
 
 %:
 	dh $@

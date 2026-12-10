@@ -1,3 +1,10 @@
+<!--==========================================
+  @author: John S. Durham
+  @date: 12/09/2026
+  @file: mgrs-grid.svg.inc
+  @description: Inline HTML5 SVG tactical diagram illustrating MGRS grid coordinate plotting (Read RIGHT then UP, 4/6/8-digit precision, and LARS declination mnemonic).
+  @andMore: License: GPL-3.0 / Public Domain doctrine; Target: Air-gapped Tier-0 Kiwix ZIM (zero external xmlns URLs; Red-Light Night Vision filter compatible).
+==========================================-->
 <svg viewBox="0 0 640 240" role="img" aria-label="MGRS Right and Up Grid Coordinate Plotting Diagram">
   <rect x="0" y="0" width="640" height="240" fill="#0d1114"/>
   <rect x="70" y="25" width="180" height="165" fill="#151c22" stroke="#3e5060" stroke-width="2"/>

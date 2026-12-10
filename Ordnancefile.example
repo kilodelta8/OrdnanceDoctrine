@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: Ordnancefile.example
+# @description: Reference OrdnanceOS declarative node configuration manifest illustrating [node], [network], [emcon], [knowledge], and [knowledge.packs] TOML schema sections.
+# @andMore: License: GPL-3.0; Validator: ordnancefile/schema.py and tools/ordnance-packs; Target: arm64 (RPi 5) / x86_64 (Ubuntu); OPSEC: Never store operator callsigns, keys, or filled ICS forms in Ordnancefile—keep them in /data/ordnance-local/.
+#==========================================
 # OrdnanceOS Node Configuration Manifest (Ordnancefile)
 # Public infrastructure & pack configuration only.
 # OPSEC: Operator callsigns, keys, filled ICS-205s, and private repeaters MUST stay

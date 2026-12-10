@@ -1,21 +1,29 @@
-/* OrdnanceOS Offline Fillable ICS Forms Helper (ICS-201, 205, 205A, 213, 214, 309)
- * 100% Air-Gapped — ZERO network calls, ZERO external dependencies.
- * OPSEC: Exported JSON files should be saved inside LUKS2-encrypted /data/ordnance-local/ics-forms/.
- */
+/*==========================================
+ * @author: John S. Durham
+ * @date: 12/09/2026
+ * @file: ics-forms.js
+ * @description: Air-gapped client-side controller for fillable NIMS/ICS forms (ICS-201, 205, 205A, 213, 214, 309) and local Red-Light Night Vision theme toggling, supporting dynamic table rows, RAM-only sessionStorage drafts, JSON export/import, print hardcopy, and OPSEC form wipe.
+ * @andMore: License: GPL-3.0; Dependencies: Vanilla ES5/ES6 browser APIs only; Target: Offline Kiwix ZIM browser runtime; OPSEC: Zero network calls; exported JSON files belong in LUKS2-encrypted /data/ordnance-local/ics-forms/.
+ *==========================================*/
 (function () {
   "use strict";
 
   var STORAGE_KEY_PREFIX = "ordnance_ics_draft_v1_";
 
+  /** @brief Query first matching DOM element within root. */
   function qs(sel, root) {
     return (root || document).querySelector(sel);
   }
 
+  /** @brief Query all matching DOM elements within root as an Array. */
   function qsa(sel, root) {
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
   }
 
-  /* Red-Light Night Vision local toggle (complements Nginx sub_filter injection) */
+  /**
+   * @brief Initialize the local Red-Light Night Vision toggle button.
+   * Complements Nginx sub_filter theme injection when browsing directly on loopback.
+   */
   function initThemeToggle() {
     var btn = qs("#toggle-redlight");
     if (!btn) {

@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: ordnance-kiwix-usb-reindex.service
+# @description: Oneshot systemd helper service triggered asynchronously by udev on USB partition hotplug to settle removable media mounts and reload ordnance-kiwix.service.
+# @andMore: License: GPL-3.0; Dependencies: systemd, ordnance-kiwix.service, 99-ordnance-kiwix-usb.rules; Target: arm64/x86_64 OrdnanceOS; Prevents blocking udev event workers during mount discovery.
+#==========================================
 [Unit]
 Description=OrdnanceOS USB ZIM Hotplug Reindex Trigger
 After=ordnance-kiwix.service

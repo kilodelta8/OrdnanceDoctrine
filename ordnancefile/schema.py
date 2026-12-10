@@ -1,4 +1,13 @@
-"""Strict schema definition, TOML parser, and validator for Ordnancefile (including [knowledge] & [knowledge.packs])."""
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: schema.py
+# @description: Defines typed dataclasses and strict schema/security validation rules for Ordnancefile manifests, including [knowledge] and [knowledge.packs] sections.
+# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ (tomllib or tomli); Target: arm64/x86_64/macOS; Security: Enforces loopback-only Kiwix binding (127.0.0.1/::1), Tier-0 rootfs isolation, and OPSEC separation of /data/ordnance-local/.
+#==========================================
+"""@file schema.py
+@brief Strict schema definition, TOML parser, and validator for Ordnancefile ([knowledge] & [knowledge.packs]).
+"""
 
 from __future__ import annotations
 

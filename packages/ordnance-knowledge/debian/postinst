@@ -1,4 +1,11 @@
 #!/bin/sh
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: postinst
+# @description: Debian post-installation maintainer script creating the unprivileged ordnance-kiwix service user, initializing tmpfs runtime fragments, enabling wiki.ordnance.local Nginx site, refreshing hicolor icon/desktop caches, and activating ordnance-kiwix.service.
+# @andMore: License: GPL-3.0; Dependencies: adduser, systemd-tmpfiles, nginx, udevadm, gtk-update-icon-cache (all chroot-safe guarded); Target: arm64/x86_64 Debian/Ubuntu/OrdnanceOS.
+#==========================================
 set -e
 
 case "$1" in

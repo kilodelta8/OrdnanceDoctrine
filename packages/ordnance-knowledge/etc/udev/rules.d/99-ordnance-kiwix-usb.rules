@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: 99-ordnance-kiwix-usb.rules
+# @description: Linux udev rule detecting removable USB storage partition add/change/remove events and triggering non-blocking Kiwix ZIM library reindexing via systemd.
+# @andMore: License: GPL-3.0; Dependencies: udev, systemd, ordnance-kiwix-usb-reindex.service; Target: arm64 (RPi 5) / x86_64 (Ubuntu); Scans /media/ordnance-usb/zims/*.zim automatically on hotplug.
+#==========================================
 # OrdnanceOS Offline Knowledge Base — Removable USB ZIM Hotplug Rule
 # Automatically triggers an atomic tmpfs library.xml reindex and reload of
 # ordnance-kiwix.service whenever a USB storage partition is attached or removed.

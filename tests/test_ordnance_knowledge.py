@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Comprehensive verification suite for OrdnanceOS Offline Knowledge Base (ordnance-knowledge)."""
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: test_ordnance_knowledge.py
+# @description: Automated unit and integration verification suite covering Ordnancefile schema enforcement, OrdnanceBus search/EMCON/Red-Light hooks, ordnance-packs CLI, atomic ordnance-kiwix-reindex resilience, zero-URL-leak audit, branding PNGs, and .desktop spec compliance.
+# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ unittest stdlib, xmllint; Target: arm64/x86_64/macOS; Usage: python3 -m unittest discover -s tests -v.
+#==========================================
+"""@file test_ordnance_knowledge.py
+@brief Comprehensive verification suite for the OrdnanceOS Offline Knowledge Base subsystem.
+"""
 
 from __future__ import annotations
 

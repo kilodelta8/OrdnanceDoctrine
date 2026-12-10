@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: docker-compose.nomad-override.yml
+# @description: Docker Compose override enabling Project NOMAD to share OrdnanceOS /data/kiwix and Tier-0 ZIM storage read-only with zero ZIM duplication and loopback-only binding.
+# @andMore: License: GPL-3.0; Dependencies: Docker Compose, Project NOMAD, ordnance-knowledge; Target: arm64/x86_64; Security: Binds NOMAD Kiwix strictly to 127.0.0.1:8089 so Nginx remains the sole EMCON gatekeeper.
+#==========================================
 # Project NOMAD <-> OrdnanceOS Native Kiwix Coexistence Override
 # Mounts /data/kiwix directly into NOMAD's Kiwix container read-only so ZIM files
 # (Wikipedia, WikiMed, iFixit, Appropedia, Ordnance Doctrine) are NEVER duplicated.

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<!--==========================================
+  @author: John S. Durham
+  @date: 12/09/2026
+  @file: index.html
+  @description: Static GitHub Pages landing portal for Ordnance Knowledge matching the OrdnanceOS dark charcoal and olive drab (#6B7A4A) tactical visual identity, featuring dynamic GitHub Releases download cards, Red-Light Night Vision toggle, architecture summary, and platform quickstarts.
+  @andMore: License: GPL-3.0; Dependencies: Local assets/css/style.css and assets/js/downloads.js only; Target: GitHub Pages (https://kilodelta8.github.io/OrdnanceDoctrine/) and offline file:// previews.
+==========================================-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordnance Knowledge — Air-Gapped Civil Defense &amp; Tactical Doctrine</title>
+  <meta name="description" content="Air-Gapped Civil Defense, AUXCOMM, DSCA &amp; Tactical Doctrine Kiwix ZIM archive and offline runtime for OrdnanceOS, Debian/Ubuntu, and macOS.">
+  <link rel="icon" type="image/png" href="assets/img/ordnance-knowledge-icon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="nav-brand" href="#top">
+        <img class="brand-icon" src="assets/img/ordnance-knowledge-icon.png" alt="Ordnance Knowledge Icon">
+        <span>Ordnance Knowledge</span>
+      </a>
+      <nav class="nav-menu" aria-label="Site Navigation">
+        <a class="nav-link" href="#downloads">Downloads</a>
+        <a class="nav-link" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#corpus">Corpus</a>
+        <a class="nav-link" href="#quickstart">Quickstart</a>
+        <a class="nav-link" href="https://kilodelta8.github.io/OrdnanceOS/">OrdnanceOS</a>
+        <button id="toggle-redlight" class="btn btn-sm" type="button" aria-pressed="false">Red-Light NV: OFF</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <span class="eyebrow">100% AIR-GAPPED · POWER-CUT SAFE · FULL-TEXT XAPIAN SEARCH</span>
+      <img class="brand-logo hero-logo" src="assets/img/ordnance-knowledge-logo.png" alt="Ordnance Knowledge">
+      <h1>Air-Gapped Civil Defense, AUXCOMM, DSCA &amp; Tactical Doctrine for OrdnanceOS &amp; macOS</h1>
+      <p class="hero-sub">
+        A hardened, zero-leakage Kiwix ZIM knowledge server and public-domain U.S. government doctrine archive
+        engineered for 3-partition <code>overlayroot</code> survival, EMCON-SILENT isolation, and universal Red-Light Night Vision.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#downloads">Download Latest Release</a>
+        <a class="btn" href="https://github.com/kilodelta8/OrdnanceDoctrine">View Source on GitHub</a>
+        <a class="btn" href="https://kilodelta8.github.io/OrdnanceOS/">OrdnanceOS Ecosystem</a>
+      </div>
+      <div id="release-tag" class="release-pill">Checking latest GitHub Release&hellip;</div>
+    </section>
+
+    <!-- Dynamic Release Download Cards -->
+    <section id="downloads" class="section" aria-labelledby="downloads-heading">
+      <div class="section-head">
+        <h2 id="downloads-heading" class="section-title">Release Downloads</h2>
+        <span class="section-meta">Verified via <code>zimcheck --all</code>, <code>zimsearch</code> &amp; SHA-256</span>
+      </div>
+
+      <div class="grid-3">
+        <!-- Card 1: Core Doctrine ZIM -->
+        <article class="card">
+          <div class="card-header">
+            <h3>Core Doctrine ZIM</h3>
+            <span class="badge">TIER 0 · ZIM</span>
+          </div>
+          <p>
+            Full-text-indexed HTML5 doctrine archive with curated field quick-reference cards, inline tactical diagrams,
+            and offline fillable ICS forms (201, 205, 205A, 213, 214, 309). Works in any Kiwix reader.
+          </p>
+          <div class="meta-row">
+            <span id="dl-zim-file">ordnance-doctrine-core.zim</span>
+            <span id="dl-zim-size">Latest release</span>
+          </div>
+          <div class="card-actions">
+            <a id="dl-zim-link" class="btn btn-primary" href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest">Download ZIM</a>
+          </div>
+        </article>
+
+        <!-- Card 2: OrdnanceOS / Debian Package -->
+        <article class="card">
+          <div class="card-header">
+            <h3>OrdnanceOS / Debian</h3>
+            <span class="badge">ARM64 &amp; X86_64</span>
+          </div>
+          <p>
+            Hardened <code>ordnance-kiwix.service</code> bound strictly to <code>127.0.0.1:8088</code>, atomic <code>tmpfs</code>
+            reindexer, USB hotplug <code>udev</code> rules, EMCON/Red-Light Nginx proxy, and desktop launcher.
+          </p>
+          <div class="meta-row">
+            <span id="dl-deb-file">ordnance-knowledge_*.deb</span>
+            <span id="dl-deb-size">Latest release</span>
+          </div>
+          <div class="card-actions">
+            <a id="dl-deb-link" class="btn btn-primary" href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest">Download .deb</a>
+          </div>
+        </article>
+
+        <!-- Card 3: macOS Standalone App -->
+        <article class="card">
+          <div class="card-header">
+            <h3>macOS Standalone App</h3>
+            <span class="badge">MACOS · DMG</span>
+          </div>
+          <p>
+            Self-contained <code>Ordnance Knowledge.app</code> bundling <code>kiwix-serve</code>, <code>kiwix-manage</code>,
+            and <code>ordnance-doctrine-core.zim</code>. Auto-indexes extra packs dropped into <code>~/OrdnanceKnowledge/zims/</code>.
+          </p>
+          <div class="meta-row">
+            <span id="dl-macos-file">ordnance-knowledge-macos.dmg</span>
+            <span id="dl-macos-size">Latest release</span>
+          </div>
+          <div class="card-actions">
+            <a id="dl-macos-link" class="btn btn-primary" href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest">Download .dmg</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="checksum-bar">
+        <span><strong>Cryptographic Verification:</strong> Always validate downloads against <code>SHA256SUMS</code> before deploying to air-gapped field nodes.</span>
+        <div class="card-actions" style="padding-top:0;margin-top:0;">
+          <a id="dl-sha256-link" class="btn btn-sm" href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest">SHA256SUMS</a>
+          <a id="dl-gpg-link" class="btn btn-sm" href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest">GPG Signature (.asc)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Grid -->
+    <section id="architecture" class="section" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <h2 id="arch-heading" class="section-title">Hardened Offline Architecture</h2>
+        <span class="section-meta">Zero external network calls · Zero flash-corrupting XML writes</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-header">
+            <h3>3-Tier Power-Cut Storage</h3>
+            <span class="badge">OVERLAYROOT</span>
+          </div>
+          <ul class="spec-list">
+            <li><strong>Tier 0 (RootFS p2):</strong> <code>/usr/share/ordnance/zims/ordnance-doctrine-core.zim</code> survives <code>/data</code> loss or crypto-wipe.</li>
+            <li><strong>Tier 1 (Field Pack):</strong> <code>/data/kiwix/field/</code> (archival PDFs, WikiMed, Wikipedia Top, iFixit, Appropedia).</li>
+            <li><strong>Tier 2 (Base Archive):</strong> <code>/data/kiwix/base/</code> (Wikipedia Maxi, Wikivoyage, StackExchange, Gutenberg) + USB hotplug.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>EMCON &amp; Loopback Isolation</h3>
+            <span class="badge">EMCON-SILENT</span>
+          </div>
+          <ul class="spec-list">
+            <li><code>kiwix-serve</code> runs with <code>--blockexternal</code> strictly on <code>127.0.0.1:8088</code>.</li>
+            <li>Nginx proxies <code>http://wiki.ordnance.local</code> (<code>10.88.0.1:80</code>) with atomic <code>OrdnanceBus</code> EMCON hooks.</li>
+            <li>Under <code>EMCON-SILENT</code>, LAN access is blocked while local operator loopback stays 100% live.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Universal Red-Light NV</h3>
+            <span class="badge">SCOTOPIC SAFE</span>
+          </div>
+          <ul class="spec-list">
+            <li>Nginx <code>sub_filter</code> injects <code>&lt;html data-theme="red"&gt;</code> and <code>/_ordnance/redlight.css</code> across <em>all</em> ZIMs.</li>
+            <li>Preserves dark adaptation on Ordnance Doctrine, Wikipedia, WikiMed, and iFixit alike.</li>
+            <li>OPSEC separation keeps callsigns &amp; filled ICS-205s inside LUKS2-encrypted <code>/data/ordnance-local/</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Doctrine Corpus Grid -->
+    <section id="corpus" class="section" aria-labelledby="corpus-heading">
+      <div class="section-head">
+        <h2 id="corpus-heading" class="section-title">Public-Domain Doctrine Corpus</h2>
+        <span class="section-meta">Dual-layer HTML5 (Xapian-indexed) + Tier-1 unaltered government PDFs</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-header"><h3>NIMS / ICS &amp; Forms</h3><span class="badge">FEMA</span></div>
+          <p>IS-100, IS-200, IS-700, IS-800, ICS 420-1 FOG, plus offline fillable ICS 201, 205, 205A, 213, 214, and 309 forms with JSON export &amp; print CSS.</p>
+        </article>
+        <article class="card">
+          <div class="card-header"><h3>AUXCOMM &amp; COML</h3><span class="badge">CISA</span></div>
+          <p>CISA AUXFOG checklists, COML integration, PACE comms planning, directed Net Control scripts, and Winlink / Meshtastic / CW transport handoff.</p>
+        </article>
+        <article class="card">
+          <div class="card-header"><h3>DSCA &amp; State Guard</h3><span class="badge">32 USC 109</span></div>
+          <p>ATP 3-28.1 / MCRP 3-30.6 civil-military coordination, Immediate Response Authority, Dual-Status Command, and 32 U.S.C. § 109 State Defense Force authorities.</p>
+        </article>
+        <article class="card">
+          <div class="card-header"><h3>Tactical Signal &amp; RF</h3><span class="badge">FM 6-02</span></div>
+          <p>FM 6-02, ATP 6-02.53, ITU phonetics, CW prosigns, Q-codes, WWV/WWVH/CHU time &amp; propagation beacons, NVIS bands, and field dipole formulas.</p>
+        </article>
+        <article class="card">
+          <div class="card-header"><h3>Land Navigation</h3><span class="badge">TC 3-25.26</span></div>
+          <p>Map reading, 4/6/8/10-digit MGRS Right-and-Up plotting diagrams, G-M declination (LARS), back azimuths, pace count, and terrain association.</p>
+        </article>
+        <article class="card">
+          <div class="card-header"><h3>Field Trauma &amp; Survival</h3><span class="badge">TC 4-02.1</span></div>
+          <p>MARCH hemorrhage &amp; tourniquet protocol, 9-Line MEDEVAC / MIST handoff, FM 3-05.70 Rule of 3s, STOP procedure, and field water disinfection.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section id="quickstart" class="section" aria-labelledby="quickstart-heading">
+      <div class="section-head">
+        <h2 id="quickstart-heading" class="section-title">Quickstart Deployment</h2>
+        <span class="section-meta">OrdnanceOS / Debian / Ubuntu &amp; macOS</span>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header"><h3>OrdnanceOS / Debian / Ubuntu</h3><span class="badge">APT</span></div>
+          <pre><code>sudo apt install ./ordnance-knowledge_*.deb
+sudo install -m 0644 ordnance-doctrine-core.zim /usr/share/ordnance/zims/
+sudo ordnance-kiwix-reindex
+xdg-open http://127.0.0.1:8088</code></pre>
+          <p>Project NOMAD coexistence shares <code>/data/kiwix/</code> via read-only bind-mount with zero ZIM duplication.</p>
+        </article>
+        <article class="card">
+          <div class="card-header"><h3>macOS Standalone App</h3><span class="badge">DMG</span></div>
+          <pre><code># 1. Open ordnance-knowledge-macos.dmg
+# 2. Drag "Ordnance Knowledge.app" to /Applications
+# 3. Optional: add WikiMed / Wikipedia ZIMs:
+cp ~/Downloads/*.zim ~/OrdnanceKnowledge/zims/
+# 4. Launch app -> opens http://127.0.0.1:8088</code></pre>
+          <p>Runs completely offline on loopback <code>127.0.0.1:8088</code> with <code>--blockexternal</code> enabled.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Ordnance Knowledge · Part of the OrdnanceOS Project (Public-Domain Doctrine / Apache-2.0 Runtime)</span>
+      <div class="footer-links">
+        <a href="https://kilodelta8.github.io/OrdnanceOS/">OrdnanceOS Home</a>
+        <a href="https://github.com/kilodelta8/OrdnanceDoctrine">GitHub Repository</a>
+        <a href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest">Releases</a>
+        <a href="https://github.com/kilodelta8/OrdnanceOS">OrdnanceOS Repo</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/downloads.js" defer></script>
+</body>
+</html>

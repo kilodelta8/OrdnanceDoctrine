@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: build-doctrine-zim.yml
+# @description: Path-scoped GitHub Actions CI verification workflow validating ZIM builds, branding assets, Debian packaging, systemd/nginx configs, and C++20/Python tests on PRs and subsystem commits.
+# @andMore: License: GPL-3.0; Runner: ubuntu-24.04; Complements build-release.yml without duplicating tag releases; GPG signing strictly conditional on secrets.GPG_PRIVATE_KEY.
+#==========================================
 name: Build OrdnanceOS Doctrine ZIM & Knowledge Package
 
 on:
@@ -11,8 +18,6 @@ on:
       - "ordnance-control-center/**"
       - "tools/ordnance-packs"
       - ".github/workflows/build-doctrine-zim.yml"
-    tags:
-      - "v*"
   pull_request:
     paths:
       - "assets/**"
@@ -21,8 +26,6 @@ on:
       - "ordnancefile/**"
       - "ordnanced/**"
       - "ordnance-control-center/**"
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       offline_curated_only:

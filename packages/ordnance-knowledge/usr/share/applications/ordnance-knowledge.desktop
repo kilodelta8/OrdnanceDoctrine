@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: ordnance-knowledge.desktop
+# @description: FreeDesktop application launcher entry opening local Ordnance Knowledge (http://127.0.0.1:8088) with hicolor ordnance-knowledge icon and secondary action for ordnance-control-center --tab=knowledge.
+# @andMore: License: GPL-3.0; Spec: FreeDesktop Desktop Entry 1.0 (validated via desktop-file-validate); Target: arm64/x86_64 GNOME/MATE OrdnanceOS desktop.
+#==========================================
 [Desktop Entry]
 Version=1.0
 Type=Application

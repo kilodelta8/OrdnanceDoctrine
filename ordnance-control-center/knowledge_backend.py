@@ -1,4 +1,13 @@
-"""Backend inventory and action controller for the ordnance-control-center Knowledge / Doctrine view."""
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: knowledge_backend.py
+# @description: Headless inventory, SHA-256 checksum verifier, USB reindex trigger, and loopback quick-launch action controller for the ordnance-control-center Knowledge / Doctrine tab.
+# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ stdlib, ordnance-kiwix-reindex; Target: arm64 (RPi 5) / x86_64 (Ubuntu GNOME/MATE); Security: All quick-launch links target loopback http://127.0.0.1:8088.
+#==========================================
+"""@file knowledge_backend.py
+@brief Backend ZIM inventory and action controller for ordnance-control-center Knowledge / Doctrine view.
+"""
 
 from __future__ import annotations
 

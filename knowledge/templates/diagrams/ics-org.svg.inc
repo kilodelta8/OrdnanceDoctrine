@@ -1,3 +1,10 @@
+<!--==========================================
+  @author: John S. Durham
+  @date: 12/09/2026
+  @file: ics-org.svg.inc
+  @description: Inline HTML5 SVG organizational chart depicting the NIMS/ICS Command Staff and General Staff hierarchy, highlighting AUXCOMM placement under Logistics -> COML.
+  @andMore: License: GPL-3.0 / Public Domain doctrine; Target: Air-gapped Tier-0 Kiwix ZIM (zero external xmlns URLs; Red-Light Night Vision filter compatible).
+==========================================-->
 <svg viewBox="0 0 760 300" role="img" aria-label="NIMS ICS Command and General Staff Organization Chart">
   <rect x="0" y="0" width="760" height="300" fill="#0d1114"/>
   <rect x="280" y="16" width="200" height="44" rx="5" fill="#1c262e" stroke="#d9822b" stroke-width="2"/>

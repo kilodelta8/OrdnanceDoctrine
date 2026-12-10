@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""ordnance-control-center — Knowledge / Doctrine GTK4/Libadwaita UI Panel.
-
-Displays:
-  - Official Ordnance Knowledge branding logo in the tab header & `ordnance-knowledge` sidebar/tab icon
-  - Active ZIM inventory (Tier 0 / Tier 1 / Tier 2 / USB badges, file size, SHA-256 status)
-  - "Reindex & Mount USB ZIMs" button invoking /usr/local/bin/ordnance-kiwix-reindex
-  - Quick-launch buttons for ICS Forms, AUXCOMM FOG, HF/CW/EAM Charts, and WikiMed
-    pointing strictly to http://127.0.0.1:8088.
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: knowledge_panel.py
+# @description: GTK4/Libadwaita Knowledge & Doctrine panel for ordnance-control-center displaying branded header logo, hicolor tab icon, Tier 0/1/2/USB ZIM inventory with SHA-256 verification, USB reindex button, and loopback quick-launch bar.
+# @andMore: License: GPL-3.0; Dependencies: PyGObject (GTK 4.0) for GUI mode, Python 3.11+ stdlib for --json headless mode; Target: arm64/x86_64 OrdnanceOS desktop; Usage: knowledge_panel.py [--tab=knowledge] [--json].
+#==========================================
+"""@file knowledge_panel.py
+@brief GTK4 Knowledge / Doctrine UI panel and headless JSON diagnostic CLI for ordnance-control-center.
 """
 
 from __future__ import annotations

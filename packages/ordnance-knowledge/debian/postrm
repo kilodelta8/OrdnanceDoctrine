@@ -1,4 +1,11 @@
 #!/bin/sh
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: postrm
+# @description: Debian post-removal maintainer script cleaning up the wiki.ordnance.local Nginx symlink, refreshing desktop/hicolor icon caches, and reloading systemd/nginx cleanly.
+# @andMore: License: GPL-3.0; Dependencies: systemd, nginx, gtk-update-icon-cache (guarded); Target: arm64/x86_64 Debian/Ubuntu/OrdnanceOS.
+#==========================================
 set -e
 
 case "$1" in

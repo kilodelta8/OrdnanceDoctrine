@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: build_zim.sh
+# @description: Compiles staged HTML5 doctrine (Tier 0 core with Xapian --withFullTextIndex and --redirects) or unaltered government PDFs (Tier 1) into Kiwix ZIM archives using zimwriterfs and writes SHA256SUMS.
+# @andMore: License: GPL-3.0; Dependencies: zim-tools (zimwriterfs), python3, sha256sum/shasum; Target: arm64/x86_64 Linux build hosts; Passes --favicon=icons/favicon-48.png (with --illustration fallback).
+#==========================================
 set -euo pipefail
 
 # Build Tier-0 (HTML5 full-text-indexed) or Tier-1 (Archival PDFs) ZIM using zimwriterfs

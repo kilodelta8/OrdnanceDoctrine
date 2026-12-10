@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: CMakeLists.txt
+# @description: CMake build definition for the C++20 OrdnanceBus knowledge handler static library (ordnance_knowledge_bus) and its CTest unit test executable.
+# @andMore: License: GPL-3.0; Dependencies: CMake >= 3.16, C++20 compiler (g++/clang++); Target: arm64 (RPi 5) / x86_64 (Ubuntu) / macOS; Usage: cmake -S ordnanced -B ordnanced/build && cmake --build ordnanced/build.
+#==========================================
 cmake_minimum_required(VERSION 3.16)
 project(ordnanced_knowledge LANGUAGES CXX)
 

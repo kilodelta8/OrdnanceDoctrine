@@ -1,3 +1,10 @@
+/*==========================================
+ * @author: John S. Durham
+ * @date: 12/09/2026
+ * @file: ordnance.css
+ * @description: Zero-dependency field stylesheet for the Tier-0 OrdnanceOS Doctrine ZIM, implementing high-contrast Tactical Dark defaults, scotopic-safe Red-Light Night Vision ([data-theme="red"]) with pure red olive-drab brand filter, responsive reader layout, and ICS form print styling.
+ * @andMore: License: GPL-3.0; Dependencies: None (system font stacks only); Target: Air-gapped Kiwix HTML5 ZIM; Security: Zero external fonts or URLs.
+ *==========================================*/
 /* OrdnanceOS Offline Knowledge Base — Zero-Dependency Field Stylesheet
  * Default: High-contrast Tactical Dark Mode
  * Night Vision: [data-theme="red"] (Scotopic-safe #000000 bg, #b30000 text, filtered diagrams)

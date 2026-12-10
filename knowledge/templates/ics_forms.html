@@ -1,3 +1,10 @@
+{#==========================================
+  @author: John S. Durham
+  @date: 12/09/2026
+  @file: ics_forms.html
+  @description: Jinja2 template providing offline-only fillable NIMS/ICS forms workspace (ICS-201, ICS-205, ICS-205A, ICS-213, ICS-214, ICS-309) with RAM-only drafts, JSON export/import, hardcopy print view, and OPSEC clear.
+  @andMore: License: GPL-3.0 / Public Domain FEMA ICS forms; Extends: base.html; Companion JS: static/js/ics-forms.js; OPSEC: Exported JSON targets LUKS2-encrypted /data/ordnance-local/ics-forms/.
+==========================================#}
 {% extends "base.html" %}
 {% block content %}
 <p><a href="{{ root_prefix }}index.html">&larr; Back to Dashboard</a></p>

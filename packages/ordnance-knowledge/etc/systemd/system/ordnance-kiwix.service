@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: ordnance-kiwix.service
+# @description: Hardened systemd unit managing kiwix-serve strictly on loopback 127.0.0.1:8088 with --blockexternal, atomic tmpfs library generation in ExecStartPre, and 3-partition overlayroot power-cut safety.
+# @andMore: License: GPL-3.0; Dependencies: kiwix-tools, ordnance-kiwix-reindex, systemd; Target: arm64/x86_64 OrdnanceOS; Security: Runs as unprivileged user ordnance-kiwix with ProtectSystem=strict and NoNewPrivileges=true.
+#==========================================
 [Unit]
 Description=OrdnanceOS Offline Knowledge Base (kiwix-serve)
 Documentation=file:///usr/share/doc/ordnance-knowledge/README.md

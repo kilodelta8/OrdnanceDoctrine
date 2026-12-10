@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: build_assets.sh
+# @description: Idempotent branding asset conversion and optimization pipeline converting source icon/logo PNGs into ZIM favicons (exact 48x48 RGBA), web logos (1x/2x/WebP), Linux hicolor app icons (16..512), Control Center logo, and GitHub Pages imagery.
+# @andMore: License: GPL-3.0; Dependencies: Python Pillow or pycairo or ImageMagick, optional pngquant/optipng/cwebp; Target: arm64/x86_64/macOS; Invoked via `make -C knowledge assets`.
+#==========================================
 set -euo pipefail
 
 # OrdnanceOS Offline Knowledge Base — Idempotent Branding Asset Pipeline
@@ -406,6 +413,14 @@ if command -v file >/dev/null 2>&1; then
     echo "[build_assets] ERROR: favicon-48.png is not 48 x 48!" >&2
     exit 1
   fi
+fi
+
+# Sync GitHub Pages branding images if docs/ directory exists
+DOCS_IMG_DIR="${REPO_ROOT}/docs/assets/img"
+if [[ -d "${REPO_ROOT}/docs" ]]; then
+  mkdir -p "${DOCS_IMG_DIR}"
+  cp -f "${PKG_STATIC_DIR}/ordnance-knowledge-logo.png" "${DOCS_IMG_DIR}/ordnance-knowledge-logo.png"
+  cp -f "${PKG_HICOLOR_DIR}/512x512/apps/ordnance-knowledge.png" "${DOCS_IMG_DIR}/ordnance-knowledge-icon.png"
 fi
 
 echo "[build_assets] Complete."

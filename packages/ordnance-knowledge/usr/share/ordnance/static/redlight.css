@@ -1,3 +1,10 @@
+/*==========================================
+ * @author: John S. Durham
+ * @date: 12/09/2026
+ * @file: redlight.css
+ * @description: Universal scotopic-safe Red-Light Night Vision CSS override injected by Nginx sub_filter (/_ordnance/redlight.css) across all Kiwix ZIMs—including stock Wikipedia, WikiMed, iFixit, and Ordnance Doctrine—to preserve operator dark adaptation.
+ * @andMore: License: GPL-3.0; Served by: wiki.ordnance.local.conf; Toggled by: OrdnanceBus (ordnanced) via /run/ordnance/theme-wiki.conf; Target: arm64/x86_64 OrdnanceOS.
+ *==========================================*/
 /* OrdnanceOS Global Red-Light Night Vision Override
  * Injected by Nginx sub_filter across ALL Kiwix ZIMs (Ordnance Doctrine, Wikipedia,
  * WikiMed, iFixit, Appropedia, StackExchange) when Red-Light Mode is active.

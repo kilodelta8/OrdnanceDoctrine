@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Render the self-contained HTML5 doctrine site, interactive ICS forms, redirects.tsv, and Tier-1 PDF tree."""
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: render_site.py
+# @description: Renders the self-contained HTML5 doctrine site (index, category indices, structured manual pages with TOC and inline SVG diagrams, interactive ICS forms, redirects.tsv, and Tier-1 PDF archive tree) for Kiwix ZIM compilation.
+# @andMore: License: GPL-3.0; Dependencies: jinja2, markdown, beautifulsoup4, tomllib/tomli (with stdlib fallbacks); Target: arm64/x86_64/macOS; Security: Strictly scrubs any external URL/CDN/font schemes from rendered HTML5 output.
+#==========================================
+"""@file render_site.py
+@brief Render the air-gapped HTML5 doctrine site, interactive ICS forms, redirects.tsv, and Tier-1 PDF tree.
+"""
 
 from __future__ import annotations
 

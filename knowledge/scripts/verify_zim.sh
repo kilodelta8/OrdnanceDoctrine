@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: verify_zim.sh
+# @description: Enforces mandatory OrdnanceOS ZIM quality gates: zero external URL/CDN/font leakage in html_core, zimcheck --all archive integrity, and zimsearch full-text smoke tests for ICS 205, AUXCOMM, DSCA, MGRS, and tourniquet.
+# @andMore: License: GPL-3.0; Dependencies: zim-tools (zimcheck, zimsearch), grep; Target: arm64/x86_64 Linux CI & local hosts (--audit-urls-only supported on macOS).
+#==========================================
 set -euo pipefail
 
 # Verify OrdnanceOS Knowledge Base ZIM integrity, search indexing, and zero external URL leakage.

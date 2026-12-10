@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: manifest.toml
+# @description: Declarative corpus manifest pinning public-domain U.S. government civil defense, NIMS/ICS, AUXCOMM, DSCA, Signal, Land Navigation, and Field Trauma manuals, categories, and curated Markdown cards for the OrdnanceOS ZIM build pipeline.
+# @andMore: License: Public Domain corpus (17 U.S.C. § 105) / GPL-3.0 pipeline; Consumers: fetch_sources.py, ingest_pdfs.py, render_site.py, build_zim.sh; Target: arm64/x86_64/macOS.
+#==========================================
 # OrdnanceOS Offline Knowledge Base — Public-Domain Doctrine Corpus Manifest
 # All entries below are U.S. Federal Government works in the public domain (17 U.S.C. § 105)
 # or official public-domain statutory/doctrine references.

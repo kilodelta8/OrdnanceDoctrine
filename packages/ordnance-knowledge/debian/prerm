@@ -1,4 +1,11 @@
 #!/bin/sh
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: prerm
+# @description: Debian pre-removal maintainer script cleanly stopping and disabling ordnance-kiwix.service prior to package removal or deconfiguration.
+# @andMore: License: GPL-3.0; Dependencies: systemd (guarded for chroot/container uninstalls); Target: arm64/x86_64 Debian/Ubuntu/OrdnanceOS.
+#==========================================
 set -e
 
 case "$1" in

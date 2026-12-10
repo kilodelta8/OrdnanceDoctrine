@@ -1,3 +1,10 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: Makefile
+# @description: Top-level GNU Make build orchestration for the OrdnanceOS Offline Knowledge Base ZIM pipeline (branding assets, source fetching, PDF ingestion, HTML5 rendering, ZIM compilation, and acceptance-gate verification).
+# @andMore: License: GPL-3.0; Dependencies: bash, python3, zim-tools, Pillow/cairo/ImageMagick; Target: arm64/x86_64/macOS; Usage: `make -C knowledge fetch assets build-core verify` or `OFFLINE_CURATED_ONLY=1`.
+#==========================================
 # OrdnanceOS Offline Knowledge Base — ZIM Build Pipeline
 SHELL := /usr/bin/env bash
 .SHELLFLAGS := -euo pipefail -c

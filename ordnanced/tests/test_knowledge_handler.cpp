@@ -1,3 +1,10 @@
+/*==========================================
+ * @author: John S. Durham
+ * @date: 12/09/2026
+ * @file: test_knowledge_handler.cpp
+ * @description: Standalone C++20 unit test verifying KnowledgeHandler atomic EMCON-SILENT / EMCON-NORMAL rewrites, Red-Light Night Vision sub_filter fragment generation, Kiwix search HTML parsing, and OPDS v2 catalog XML parsing.
+ * @andMore: License: GPL-3.0; Dependencies: ordnance_knowledge_bus static library; Target: arm64/x86_64/macOS; Executed via CTest and CI workflows.
+ *==========================================*/
 #include "ordnance/knowledge_handler.hpp"
 
 #include <cassert>

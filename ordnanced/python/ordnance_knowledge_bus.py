@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""OrdnanceBus (ordnanced) Python Knowledge IPC Bridge.
-
-Implements:
-  - knowledge.search(query, limit) against local http://127.0.0.1:8088/search and /catalog/v2/entries
-  - EMCON-SILENT and Red-Light Night Vision state hooks atomically updating
-    /run/ordnance/emcon-wiki.conf and /run/ordnance/theme-wiki.conf and reloading nginx.
+#==========================================
+# @author: John S. Durham
+# @date: 12/09/2026
+# @file: ordnance_knowledge_bus.py
+# @description: Python reference OrdnanceBus (ordnanced) IPC bridge implementing knowledge.search, OPDS v2 catalog queries against loopback kiwix-serve, and atomic Nginx EMCON-SILENT / Red-Light Night Vision state hooks.
+# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ stdlib; Target: arm64/x86_64/macOS; Security: Refuses non-loopback Kiwix URLs and disables ambient HTTP proxies via ProxyHandler({}).
+#==========================================
+"""@file ordnance_knowledge_bus.py
+@brief OrdnanceBus (ordnanced) Python IPC handler for local Kiwix search and EMCON/Red-Light Nginx hooks.
 """
 
 from __future__ import annotations
