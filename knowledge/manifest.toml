@@ -1,22 +1,24 @@
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: manifest.toml
-# @description: Declarative corpus manifest pinning public-domain U.S. government civil defense, NIMS/ICS, AUXCOMM, DSCA, Signal, Land Navigation, and Field Trauma manuals, categories, and curated Markdown cards for the OrdnanceOS ZIM build pipeline.
+# @description: Declarative corpus manifest pinning public-domain U.S. government civil defense, NIMS/ICS, AUXCOMM, DSCA, Signal, Land Navigation, and Field Trauma manuals with ordered fallback mirrors, OpenZIM-compliant metadata (title <= 30 chars, description <= 80 chars), categories, and curated Markdown cards.
 # @andMore: License: Public Domain corpus (17 U.S.C. § 105) / GPL-3.0 pipeline; Consumers: fetch_sources.py, ingest_pdfs.py, render_site.py, build_zim.sh; Target: arm64/x86_64/macOS.
 #==========================================
 # OrdnanceOS Offline Knowledge Base — Public-Domain Doctrine Corpus Manifest
 # All entries below are U.S. Federal Government works in the public domain (17 U.S.C. § 105)
 # or official public-domain statutory/doctrine references.
 #
-# Usage:
-#   make -C knowledge fetch                 # Download and verify all enabled sources
-#   make -C knowledge build-core OFFLINE_CURATED_ONLY=1  # Build curated HTML5 + ICS forms without network
+# OpenZIM / libzim 9 strict limits enforced by build_zim.sh:
+#   title       <= 30 characters
+#   description <= 80 characters
 
 [metadata]
 name = "ordnance-doctrine"
-title = "OrdnanceOS Tactical & Civil Defense Doctrine"
-description = "Offline-first NIMS/ICS, AUXCOMM, DSCA, Tactical Signal, Land Navigation, and Field Medical reference archive for OrdnanceOS."
+title = "OrdnanceOS Field Manual"
+description = "Offline NIMS/ICS, AUXCOMM, DSCA, Signal, Land Nav, and Survival Reference."
+pdfs_title = "OrdnanceOS Doctrine PDFs"
+pdfs_description = "Archival public-domain FEMA, CISA, and US Army civil defense reference PDFs."
 publisher = "OrdnanceOS Project (kilodelta8)"
 creator = "OrdnanceOS Knowledge Pipeline"
 language = "eng"
@@ -117,9 +119,8 @@ summary = "MARCH hemorrhage/tourniquet protocol, 9-Line MEDEVAC, MGRS 8-digit gr
 related_pdfs = ["tc-4-02-1-first-aid", "tc-3-25-26-land-nav", "fm-3-05-70-survival"]
 
 # ---------------------------------------------------------------------------
-# Public-Domain Government Manuals (fetched for HTML5 ingestion + Tier 1 PDF ZIM)
-# Note: sha256 values can be pinned with `python3 scripts/fetch_sources.py --update-hashes`
-#       and enforced strictly with `python3 scripts/fetch_sources.py --strict-hashes`.
+# Public-Domain Government Manuals (ordered primary URL + verified fallback mirrors)
+# Each URL is verified for %PDF- magic bytes by fetch_sources.py before caching.
 # ---------------------------------------------------------------------------
 
 [[sources]]
@@ -129,7 +130,12 @@ short_code = "IS-100.C"
 category = "ics"
 agency = "FEMA EMI"
 publication_date = "2018-06"
-url = "https://training.fema.gov/emiweb/is/is100c/english/student%20manual/is0100c_sm.pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/is100c/student%20manual/is0100c_sm.pdf",
+  "https://training.fema.gov/emiweb/is/is100c/english/student%20manual/is0100c_sm.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is100c/student%20manual/is0100c_sm.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is100c/english/student%20manual/is0100c_sm.pdf",
+]
 filename = "fema-is-100c.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -143,7 +149,12 @@ short_code = "IS-200.C"
 category = "ics"
 agency = "FEMA EMI"
 publication_date = "2019-03"
-url = "https://training.fema.gov/emiweb/is/is200c/english/student%20manual/is0200c_sm.pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/is200c/student%20manual/is0200c_sm.pdf",
+  "https://training.fema.gov/emiweb/is/is200c/english/student%20manual/is0200c_sm.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is200c/student%20manual/is0200c_sm.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is200c/english/student%20manual/is0200c_sm.pdf",
+]
 filename = "fema-is-200c.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -157,7 +168,11 @@ short_code = "IS-700.B"
 category = "ics"
 agency = "FEMA EMI"
 publication_date = "2018-06"
-url = "https://training.fema.gov/emiweb/is/is700b/student%20manual/is0700b_sm.pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/is700b/student%20manual/is0700b_sm.pdf",
+  "https://training.fema.gov/emiweb/is/is700b/english/student%20manual/is0700b_sm.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is700b/student%20manual/is0700b_sm.pdf",
+]
 filename = "fema-is-700b.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -171,7 +186,11 @@ short_code = "IS-800.D"
 category = "ics"
 agency = "FEMA EMI"
 publication_date = "2020-07"
-url = "https://training.fema.gov/emiweb/is/is800d/student%20manual/is0800d_sm.pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/is800d/student%20manual/is0800d_sm.pdf",
+  "https://training.fema.gov/emiweb/is/is800d/english/student%20manual/is0800d_sm.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is800d/student%20manual/is0800d_sm.pdf",
+]
 filename = "fema-is-800d.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -183,9 +202,14 @@ id = "fema-ics-420-1-fog"
 title = "FEMA NIMS ICS Field Operations Guide (ICS 420-1)"
 short_code = "ICS 420-1 FOG"
 category = "ics"
-agency = "FEMA"
+agency = "FEMA / USFA"
 publication_date = "2010-06"
-url = "https://www.fema.gov/pdf/emergency/nims/ics_fog.pdf"
+urls = [
+  "https://www.usfa.fema.gov/downloads/pdf/publications/field_operations_guide.pdf",
+  "https://www.fema.gov/pdf/emergency/nims/ics_fog.pdf",
+  "https://web.archive.org/web/2023id_/https://www.fema.gov/pdf/emergency/nims/ics_fog.pdf",
+  "https://web.archive.org/web/2023id_/https://www.usfa.fema.gov/downloads/pdf/publications/field_operations_guide.pdf",
+]
 filename = "fema-ics-420-1-fog.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -198,8 +222,13 @@ title = "CISA Auxiliary Communications Field Operations Guide (AUXFOG)"
 short_code = "CISA AUXFOG"
 category = "auxcomm"
 agency = "CISA / DHS"
-publication_date = "2022-04"
-url = "https://www.cisa.gov/sites/default/files/publications/AUXFOG_v1.6_508.pdf"
+publication_date = "2023-02"
+urls = [
+  "https://www.cisa.gov/sites/default/files/2023-02/AUXFOG_v1.6_508.pdf",
+  "https://www.cisa.gov/sites/default/files/publications/Auxiliary%20Communications%20Field%20Operations%20Guide%28AUXFOG%29v1.1.pdf",
+  "https://www.cisa.gov/sites/default/files/publications/AUXFOG%20June%202016%20-%20508%20Reviewed%20-%20Final%20%282-16-17%29_0.pdf",
+  "https://web.archive.org/web/2023id_/https://www.cisa.gov/sites/default/files/publications/AUXFOG%20June%202016%20-%20508%20Reviewed%20-%20Final%20%282-16-17%29_0.pdf",
+]
 filename = "cisa-auxfog.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -213,7 +242,11 @@ short_code = "ICS 201"
 category = "ics"
 agency = "FEMA NIMS"
 publication_date = "2010-09"
-url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20201,%20incident%20briefing%20(v3.1).pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20201,%20incident%20briefing%20(v3).pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20201(v3).pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20201,%20incident%20briefing%20(v3).pdf",
+]
 filename = "ics-form-201.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -227,7 +260,11 @@ short_code = "ICS 205"
 category = "ics"
 agency = "FEMA NIMS"
 publication_date = "2010-09"
-url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205,%20incident%20radio%20communications%20plan%20(v3.1).pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205,%20incident%20radio%20communications%20plan%20(v3.1).pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20205(v3).pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205,%20incident%20radio%20communications%20plan%20(v3.1).pdf",
+]
 filename = "ics-form-205.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -241,7 +278,11 @@ short_code = "ICS 205A"
 category = "ics"
 agency = "FEMA NIMS"
 publication_date = "2010-09"
-url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205a,%20communications%20list%20(v3).pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205a,%20communications%20list%20(v3).pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20205a(v3).pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205a,%20communications%20list%20(v3).pdf",
+]
 filename = "ics-form-205a.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -255,7 +296,11 @@ short_code = "ICS 213"
 category = "ics"
 agency = "FEMA NIMS"
 publication_date = "2010-09"
-url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213,%20general%20message%20(v3).pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213,%20general%20message%20(v3).pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20213(v3).pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213,%20general%20message%20(v3).pdf",
+]
 filename = "ics-form-213.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -269,7 +314,11 @@ short_code = "ICS 214"
 category = "ics"
 agency = "FEMA NIMS"
 publication_date = "2010-09"
-url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20214,%20activity%20log%20(v3.1).pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20214,%20activity%20log%20(v3.1).pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20214(v3).pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20214,%20activity%20log%20(v3.1).pdf",
+]
 filename = "ics-form-214.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -281,9 +330,14 @@ id = "ics-form-309"
 title = "ICS Form 309: Communications Log"
 short_code = "ICS 309"
 category = "auxcomm"
-agency = "FEMA / ARRL AUXCOMM"
+agency = "FEMA / AUXCOMM"
 publication_date = "2012-01"
-url = "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20309,%20communications%20log.pdf"
+urls = [
+  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20309(v3).pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20309,%20communications%20log%20(v3).pdf",
+  "https://web.archive.org/web/2023id_/https://www.arrl.org/files/file/Public%20Service/ICS309.pdf",
+  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20309(v3).pdf",
+]
 filename = "ics-form-309.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work (17 U.S.C. § 105)"
@@ -297,7 +351,13 @@ short_code = "ATP 3-28.1"
 category = "dsca"
 agency = "U.S. Army / USMC"
 publication_date = "2021-02"
-url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN31572-ATP_3-28.1-000-WEB-1.pdf"
+urls = [
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN31572-ATP_3-28.1-000-WEB-1.pdf",
+  "https://irp.fas.org/doddir/army/atp3-28-1.pdf",
+  "https://fas.org/irp/doddir/army/atp3-28-1.pdf",
+  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN31572-ATP_3-28.1-000-WEB-1.pdf",
+  "https://web.archive.org/web/2022id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19142_ATP_3-28x1_FINAL_WEB.pdf",
+]
 filename = "atp-3-28-1-dsca.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work — Distribution Statement A (Approved for public release)"
@@ -311,7 +371,10 @@ short_code = "32 U.S.C. § 109"
 category = "dsca"
 agency = "U.S. Congress / GPO"
 publication_date = "2024-01"
-url = "https://www.govinfo.gov/content/pkg/USCODE-2023-title32/pdf/USCODE-2023-title32-chap1-sec109.pdf"
+urls = [
+  "https://www.govinfo.gov/content/pkg/USCODE-2023-title32/pdf/USCODE-2023-title32-chap1-sec109.pdf",
+  "https://web.archive.org/web/2024id_/https://www.govinfo.gov/content/pkg/USCODE-2023-title32/pdf/USCODE-2023-title32-chap1-sec109.pdf",
+]
 filename = "usc-32-109-sdf.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Statutory Law — Public Domain"
@@ -325,7 +388,12 @@ short_code = "FM 6-02"
 category = "signal"
 agency = "U.S. Army"
 publication_date = "2019-09"
-url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19143_FM_6-02_FINAL_WEB.pdf"
+urls = [
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19143_FM_6-02_FINAL_WEB.pdf",
+  "https://irp.fas.org/doddir/army/fm6-02.pdf",
+  "https://fas.org/irp/doddir/army/fm6-02.pdf",
+  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19143_FM_6-02_FINAL_WEB.pdf",
+]
 filename = "fm-6-02-signal.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
@@ -339,7 +407,13 @@ short_code = "ATP 6-02.53"
 category = "signal"
 agency = "U.S. Army"
 publication_date = "2020-02"
-url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN20554_ATP_6-02x53_FINAL_WEB.pdf"
+urls = [
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN20554_ATP_6-02x53_FINAL_WEB.pdf",
+  "https://irp.fas.org/doddir/army/atp6-02-53.pdf",
+  "https://fas.org/irp/doddir/army/atp6-02-53.pdf",
+  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN20554_ATP_6-02x53_FINAL_WEB.pdf",
+  "https://archive.org/download/ATP602x53TechniquesForTacticalRadioOperations/ATP%206-02.53%20Techniques%20for%20Tactical%20Radio%20Operations.pdf",
+]
 filename = "atp-6-02-53-tactical-radio.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
@@ -353,7 +427,12 @@ short_code = "FM 3-05.70"
 category = "survival"
 agency = "U.S. Army"
 publication_date = "2002-05"
-url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf"
+urls = [
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf",
+  "https://irp.fas.org/doddir/army/fm3-05-70.pdf",
+  "https://upload.wikimedia.org/wikipedia/commons/3/34/FM_3-05.70_%28FM_21-76%29_Survival_-_May_2002.pdf",
+  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf",
+]
 filename = "fm-3-05-70-survival.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
@@ -367,7 +446,13 @@ short_code = "TC 3-25.26"
 category = "landnav"
 agency = "U.S. Army"
 publication_date = "2013-11"
-url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc3_25x26.pdf"
+urls = [
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN14135_TC%203-25.26%20FINAL%20WEB.pdf",
+  "https://irp.fas.org/doddir/army/tc3-25-26.pdf",
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc3_25x26.pdf",
+  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc3_25x26.pdf",
+  "https://archive.org/download/FM3-25x26/FM3-25x26.pdf",
+]
 filename = "tc-3-25-26-land-nav.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"
@@ -381,7 +466,12 @@ short_code = "TC 4-02.1"
 category = "survival"
 agency = "U.S. Army"
 publication_date = "2016-01"
-url = "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x1.pdf"
+urls = [
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x1.pdf",
+  "https://irp.fas.org/doddir/army/tc4-02-1.pdf",
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN14135-TC_4-02.1-000-WEB-1.pdf",
+  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x1.pdf",
+]
 filename = "tc-4-02-1-first-aid.pdf"
 sha256 = ""
 public_domain_basis = "U.S. Federal Government Work — Distribution Statement A"

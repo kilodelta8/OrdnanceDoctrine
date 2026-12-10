@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: ingest_pdfs.py
 # @description: Extracts structured text, font-size-detected headings, tables, and embedded raster diagrams from cached government PDFs into Xapian-indexable Markdown for ordnance-doctrine-core.zim.
 # @andMore: License: GPL-3.0; Dependencies: PyMuPDF (fitz), tomllib/tomli; Target: arm64/x86_64/macOS build hosts; Security: Strips all http/https strings during ingestion to enforce zero external URL leakage in Tier-0 HTML5 output.
@@ -64,8 +64,17 @@ def format_table_markdown(rows: list[list[str | None]]) -> str:
     return "\n".join([header, sep, *body])
 
 
+def _import_pymupdf():
+    """@brief Import PyMuPDF cleanly using the canonical `pymupdf` module name to silence FutureWarning."""
+    try:
+        import pymupdf as fitz  # type: ignore[import-not-found]
+    except ImportError:
+        import fitz  # type: ignore[import-not-found,no-redef]
+    return fitz
+
+
 def extract_pdf_to_markdown(pdf_path: Path, src_meta: dict, out_dir: Path, max_diagrams: int = 24) -> dict:
-    import fitz  # PyMuPDF
+    fitz = _import_pymupdf()
 
     doc_id = src_meta["id"]
     assets_dir = out_dir / doc_id / "assets"
@@ -224,7 +233,7 @@ def main() -> int:
 
     if cached_sources:
         try:
-            import fitz  # noqa: F401
+            _import_pymupdf()
         except ModuleNotFoundError:
             print(
                 "[ingest] ERROR: Cached PDFs found but PyMuPDF (fitz) is not installed. "

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: build_zim.sh
 # @description: Compiles staged HTML5 doctrine (Tier 0 core with Xapian --withFullTextIndex and --redirects) or unaltered government PDFs (Tier 1) into Kiwix ZIM archives using zimwriterfs and writes SHA256SUMS.
 # @andMore: License: GPL-3.0; Dependencies: zim-tools (zimwriterfs), python3, sha256sum/shasum; Target: arm64/x86_64 Linux build hosts; Passes --favicon=icons/favicon-48.png (with --illustration fallback).
@@ -46,13 +46,13 @@ with manifest_path.open("rb") as f:
 
 if mode == "core":
     prefix = m.get("core_zim_prefix", "ordnance-doctrine-core")
-    title = m.get("title", "OrdnanceOS Doctrine Core")
-    desc = m.get("description", "Offline Civil Defense, NIMS/ICS, AUXCOMM, DSCA, Signal, Land Nav, Survival")
+    title = m.get("title", "OrdnanceOS Field Manual")
+    desc = m.get("description", "Offline NIMS/ICS, AUXCOMM, DSCA, Signal, Land Nav, and Survival Reference.")
     name = f"{m.get('name', 'ordnance-doctrine')}-core"
 elif mode == "pdfs":
     prefix = m.get("pdfs_zim_prefix", "ordnance-doctrine-pdfs")
-    title = f"{m.get('title', 'OrdnanceOS Doctrine')} — Archival PDFs"
-    desc = "Unaltered U.S. Government public-domain PDF manuals (Tier-1 Field Pack)."
+    title = m.get("pdfs_title", "OrdnanceOS Doctrine PDFs")
+    desc = m.get("pdfs_description", "Archival public-domain FEMA, CISA, and US Army civil defense reference PDFs.")
     name = f"{m.get('name', 'ordnance-doctrine')}-pdfs"
 else:
     raise SystemExit(f"Unsupported mode: {mode}")
@@ -76,6 +76,18 @@ DESCRIPTION="${META[4]}"
 CREATOR="${META[5]}"
 PUBLISHER="${META[6]}"
 ZIM_NAME="${META[7]}"
+
+# Enforce strict OpenZIM / libzim 9 metadata limits before invoking zimwriterfs
+# (--title <= 30 chars, --description <= 80 chars)
+if [[ "${#TITLE}" -gt 30 ]]; then
+  echo "[build_zim] ERROR: ZIM --title exceeds OpenZIM 30-char limit (${#TITLE} chars): '${TITLE}'" >&2
+  exit 1
+fi
+if [[ "${#DESCRIPTION}" -gt 80 ]]; then
+  echo "[build_zim] ERROR: ZIM --description exceeds OpenZIM 80-char limit (${#DESCRIPTION} chars): '${DESCRIPTION}'" >&2
+  exit 1
+fi
+echo "[build_zim] Metadata validated: title=${#TITLE}/30 chars, description=${#DESCRIPTION}/80 chars."
 
 OUT_ZIM="${DIST_DIR}/${PREFIX}_${VERSION}.zim"
 LINK_ZIM="${DIST_DIR}/${PREFIX}.zim"

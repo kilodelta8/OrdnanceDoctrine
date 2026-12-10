@@ -1,6 +1,6 @@
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: build-doctrine-zim.yml
 # @description: Path-scoped GitHub Actions CI verification workflow validating ZIM builds, branding assets, Debian packaging, systemd/nginx configs, and C++20/Python tests on PRs and subsystem commits.
 # @andMore: License: GPL-3.0; Runner: ubuntu-24.04; Complements build-release.yml without duplicating tag releases; GPG signing strictly conditional on secrets.GPG_PRIVATE_KEY.
@@ -31,7 +31,7 @@ on:
       offline_curated_only:
         description: "Build core ZIM strictly from curated Markdown cards & ICS forms (skip gov PDF fetch)"
         required: false
-        default: "false"
+        default: false
         type: boolean
 
 permissions:
@@ -74,7 +74,7 @@ jobs:
 
       - name: Fetch sources, build core ZIM, and run verification gates
         env:
-          OFFLINE_FLAG: ${{ inputs.offline_curated_only == true && '1' || '0' }}
+          OFFLINE_FLAG: ${{ inputs.offline_curated_only && '1' || '0' }}
         run: |
           make -C knowledge PYTHON="${PWD}/.venv/bin/python" OFFLINE_CURATED_ONLY="${OFFLINE_FLAG}" fetch build-core verify
 
@@ -86,23 +86,18 @@ jobs:
             echo "No upstream PDFs cached in this run; skipping Tier-1 PDF ZIM build."
           fi
 
-      - name: Conditionally GPG-sign SHA256SUMS (skipped cleanly on forks/alpha builds)
+      - name: Optional GPG sign SHA256SUMS
+        working-directory: knowledge/build/dist
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
-          if [[ -n "${GPG_PRIVATE_KEY:-}" ]]; then
-            printf '%s\n' "${GPG_PRIVATE_KEY}" | gpg --batch --import
-            if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
-              gpg --batch --yes --pinentry-mode loopback --passphrase "${GPG_PASSPHRASE}" \
-                --armor --detach-sign --output knowledge/build/dist/SHA256SUMS.asc knowledge/build/dist/SHA256SUMS
-            else
-              gpg --batch --yes --armor --detach-sign \
-                --output knowledge/build/dist/SHA256SUMS.asc knowledge/build/dist/SHA256SUMS
-            fi
-          else
-            echo "GPG_PRIVATE_KEY secret not configured; skipping detached signature."
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "[gpg] GPG_PRIVATE_KEY not configured; skipping detached signature."
+            exit 0
           fi
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          printf '%s\n' "${GPG_PASSPHRASE:-}" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign SHA256SUMS
 
       - name: Upload ZIM and SHA256SUMS artifacts
         uses: actions/upload-artifact@v4

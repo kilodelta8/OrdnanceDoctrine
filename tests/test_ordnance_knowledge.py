@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: test_ordnance_knowledge.py
 # @description: Automated unit and integration verification suite covering Ordnancefile schema enforcement, OrdnanceBus search/EMCON/Red-Light hooks, ordnance-packs CLI, atomic ordnance-kiwix-reindex resilience, zero-URL-leak audit, branding PNGs, and .desktop spec compliance.
 # @andMore: License: GPL-3.0; Dependencies: Python 3.11+ unittest stdlib, xmllint; Target: arm64/x86_64/macOS; Usage: python3 -m unittest discover -s tests -v.
@@ -322,6 +322,153 @@ class TestBrandingAssetsAndDesktopEntry(unittest.TestCase):
             self.assertIn(".brand-logo", txt)
             self.assertIn(".brand-icon", txt)
             self.assertIn(expected_filter, txt)
+
+
+class TestZimMetadataAndMirrorFetcher(unittest.TestCase):
+    def test_manifest_openzim_metadata_limits_and_mirrors(self):
+        import tomllib
+
+        with (REPO_ROOT / "knowledge/manifest.toml").open("rb") as fh:
+            manifest = tomllib.load(fh)
+        meta = manifest["metadata"]
+        self.assertLessEqual(len(meta["title"]), 30, meta["title"])
+        self.assertLessEqual(len(meta["description"]), 80, meta["description"])
+        self.assertLessEqual(len(meta["pdfs_title"]), 30, meta["pdfs_title"])
+        self.assertLessEqual(len(meta["pdfs_description"]), 80, meta["pdfs_description"])
+
+        sources = manifest["sources"]
+        self.assertEqual(len(sources), 19)
+        for src in sources:
+            self.assertIsInstance(src.get("urls"), list)
+            self.assertGreaterEqual(len(src["urls"]), 2, f"Missing fallback mirrors for {src['id']}")
+
+    def test_fetch_sources_browser_headers_and_mirror_fallback(self):
+        import io
+        import urllib.error
+
+        sys.path.insert(0, str(REPO_ROOT / "knowledge/scripts"))
+        import fetch_sources  # noqa: E402
+
+        seen_headers = []
+
+        class FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+
+        def fake_opener(req, _timeout):
+            seen_headers.append(dict(req.header_items()))
+            if "404-mirror" in req.full_url:
+                raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+            if "html-waf" in req.full_url:
+                return FakeResp(b"\r\n\r\n<html><body>Blocked</body></html>")
+            if "good-pdf" in req.full_url:
+                return FakeResp(b"%PDF-1.7\n%mock-pdf-body\n%%EOF\n")
+            raise AssertionError(f"Unexpected URL: {req.full_url}")
+
+        with tempfile.TemporaryDirectory() as td:
+            dest = Path(td) / "sample.pdf"
+            win_url, errs = fetch_sources.fetch_with_mirrors(
+                "test-doc",
+                [
+                    "https://armypubs.army.mil/404-mirror.pdf",
+                    "https://armypubs.army.mil/html-waf.pdf",
+                    "https://web.archive.org/good-pdf.pdf",
+                ],
+                dest,
+                opener=fake_opener,
+            )
+            self.assertEqual(win_url, "https://web.archive.org/good-pdf.pdf")
+            self.assertEqual(len(errs), 2)
+            self.assertTrue(dest.read_bytes().startswith(b"%PDF-"))
+            self.assertIn("Mozilla/5.0", seen_headers[0]["User-agent"])
+            self.assertEqual(seen_headers[0]["Accept"], "application/pdf,application/octet-stream,*/*;q=0.8")
+            self.assertEqual(seen_headers[0]["Referer"], "https://armypubs.army.mil/")
+
+    def test_fetch_sources_retries_on_429_and_503(self):
+        import io
+        import urllib.error
+
+        sys.path.insert(0, str(REPO_ROOT / "knowledge/scripts"))
+        import fetch_sources  # noqa: E402
+
+        attempts = []
+        sleeps = []
+
+        class FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+
+        def flaky_opener(req, _timeout):
+            attempts.append(req.full_url)
+            if len(attempts) == 1:
+                raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+            if len(attempts) == 2:
+                raise urllib.error.HTTPError(req.full_url, 503, "Service Unavailable", {}, None)
+            return FakeResp(b"%PDF-1.7\n%ok-after-retry\n%%EOF\n")
+
+        with tempfile.TemporaryDirectory() as td:
+            dest = Path(td) / "retry.pdf"
+            fetch_sources.download_file(
+                "https://training.fema.gov/retry.pdf",
+                dest,
+                opener=flaky_opener,
+                max_retries=2,
+                backoff_base=1.0,
+                sleep_fn=sleeps.append,
+            )
+            self.assertEqual(len(attempts), 3)
+            self.assertEqual(sleeps, [1.0, 2.0])
+            self.assertTrue(dest.read_bytes().startswith(b"%PDF-"))
+
+    def test_workflows_have_no_quoted_boolean_defaults_or_secrets_in_if(self):
+        wf_dir = REPO_ROOT / ".github/workflows"
+        for wf in sorted(wf_dir.glob("*.yml")):
+            text = wf.read_text(encoding="utf-8")
+            # Ensure no quoted boolean default values
+            self.assertNotRegex(text, r"default:\s*['\"](?:true|false)['\"]", f"Quoted boolean default in {wf}")
+            # Ensure zero secrets.* references inside any if: expression
+            for line in text.splitlines():
+                if re.match(r"^\s*if:\s*", line):
+                    self.assertNotIn("secrets.", line, f"Disallowed secrets.* in if: expression in {wf}: {line}")
+
+    def test_build_zim_rejects_oversized_metadata(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            fake_bin = root / "bin"
+            fake_bin.mkdir()
+            (fake_bin / "zimwriterfs").write_text("#!/bin/sh\necho SHOULD_NOT_RUN\nexit 0\n", encoding="utf-8")
+            (fake_bin / "zimwriterfs").chmod(0o755)
+            src_dir = root / "html"
+            src_dir.mkdir()
+            bad_manifest = root / "bad.toml"
+            bad_manifest.write_text(
+                '[metadata]\nname = "x"\ntitle = "This Title Exceeds Thirty Characters Easily"\n'
+                'description = "Short"\nversion = "1.0"\n',
+                encoding="utf-8",
+            )
+            env = os.environ.copy()
+            env["PATH"] = f"{fake_bin}:{env['PATH']}"
+            proc = subprocess.run(
+                [
+                    str(REPO_ROOT / "knowledge/scripts/build_zim.sh"),
+                    "core",
+                    str(src_dir),
+                    str(root / "dist"),
+                    str(bad_manifest),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("exceeds OpenZIM 30-char limit", proc.stderr)
+            self.assertNotIn("SHOULD_NOT_RUN", proc.stdout)
 
 
 if __name__ == "__main__":

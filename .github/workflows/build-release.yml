@@ -1,6 +1,6 @@
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: build-release.yml
 # @description: Multi-platform GitHub Actions CI/CD workflow building and verifying ordnance-doctrine-core.zim (Ubuntu), ordnance-knowledge_*.deb (Ubuntu), and standalone Ordnance Knowledge.app/.dmg (macOS), then publishing signed GitHub Releases on v* tags.
 # @andMore: License: GPL-3.0; Runners: ubuntu-latest & macos-latest; Gates: zimcheck --all, zimsearch, zero-URL audit, desktop-file-validate, systemd-analyze verify, nginx -t, C++20 CTest, Python unittest; GPG signing conditional on secrets.GPG_PRIVATE_KEY.
@@ -21,7 +21,7 @@ on:
       offline_curated_only:
         description: "Build core ZIM strictly from curated Markdown cards & ICS forms (skip remote gov PDF fetch)"
         required: false
-        default: "false"
+        default: false
         type: boolean
 
 permissions:
@@ -58,7 +58,7 @@ jobs:
 
       - name: Build branding assets, fetch sources, build core ZIM, and verify gates
         env:
-          OFFLINE_FLAG: ${{ inputs.offline_curated_only == true && '1' || '0' }}
+          OFFLINE_FLAG: ${{ inputs.offline_curated_only && '1' || '0' }}
         run: |
           make -C knowledge PYTHON="${PWD}/.venv/bin/python" OFFLINE_CURATED_ONLY="${OFFLINE_FLAG}" assets fetch build-core verify
           file knowledge/static/icons/favicon-48.png | grep -q "48 x 48"
@@ -222,23 +222,18 @@ jobs:
           (cd release-assets && sha256sum ./*.zim ./*.deb ./*.dmg ./*.tar.gz | sed 's| \./| |' > SHA256SUMS)
           cat release-assets/SHA256SUMS
 
-      - name: Optionally GPG-sign SHA256SUMS (skipped cleanly if GPG_PRIVATE_KEY unset)
+      - name: Optional GPG sign SHA256SUMS
+        working-directory: release-assets
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
-          if [[ -n "${GPG_PRIVATE_KEY:-}" ]]; then
-            printf '%s\n' "${GPG_PRIVATE_KEY}" | gpg --batch --import
-            if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
-              gpg --batch --yes --pinentry-mode loopback --passphrase "${GPG_PASSPHRASE}" \
-                --armor --detach-sign --output release-assets/SHA256SUMS.asc release-assets/SHA256SUMS
-            else
-              gpg --batch --yes --armor --detach-sign \
-                --output release-assets/SHA256SUMS.asc release-assets/SHA256SUMS
-            fi
-          else
-            echo "GPG_PRIVATE_KEY not configured; publishing unsigned SHA256SUMS."
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "[gpg] GPG_PRIVATE_KEY not configured; skipping detached signature."
+            exit 0
           fi
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          printf '%s\n' "${GPG_PASSPHRASE:-}" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign SHA256SUMS
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

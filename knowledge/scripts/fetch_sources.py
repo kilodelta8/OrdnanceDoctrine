@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: fetch_sources.py
-# @description: Downloads public-domain U.S. government doctrine PDFs pinned in manifest.toml, validates PDF headers and SHA-256 checksums, and caches them locally for the OrdnanceOS ZIM build pipeline.
-# @andMore: License: GPL-3.0 / Public Domain corpus; Dependencies: Python 3.11+ (tomllib or tomli); Target: arm64/x86_64/macOS build hosts; Supports --offline-curated-only and --strict-hashes for deterministic air-gapped CI builds.
+# @description: Downloads public-domain U.S. government doctrine PDFs pinned in manifest.toml using realistic browser headers, ordered fallback mirror URLs, strict %PDF- magic byte verification, and SHA-256 checksum validation.
+# @andMore: License: GPL-3.0 / Public Domain corpus; Dependencies: Python 3.11+ (tomllib or tomli); Target: arm64/x86_64/macOS build hosts; Supports --offline-curated-only, --strict-hashes, and multi-mirror urls = [...] lists in manifest.toml.
 #==========================================
 """@file fetch_sources.py
-@brief Fetch and SHA-256 verify public-domain U.S. government doctrine manuals from manifest.toml.
+@brief Fetch and SHA-256 verify public-domain U.S. government doctrine manuals with mirror fallback support.
 """
 
 from __future__ import annotations
@@ -16,9 +16,12 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Callable
 
 try:
     import tomllib  # Python 3.11+
@@ -26,8 +29,27 @@ except ModuleNotFoundError:  # pragma: no cover
     import tomli as tomllib  # type: ignore[no-redef]
 
 
-## @brief HTTP User-Agent identifying the OrdnanceOS offline doctrine archiver.
-USER_AGENT = "OrdnanceOS-KnowledgePipeline/2026.12 (+public-domain-offline-archive)"
+## @brief Realistic browser User-Agent to avoid WAF/hotlink 403 and HTML splash pages on .gov/.mil portals.
+BROWSER_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+## @brief HTTP status codes eligible for retry with exponential backoff.
+RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+
+
+def build_request_headers(url: str) -> dict[str, str]:
+    """@brief Build browser-compatible HTTP request headers with origin-matched Referer.
+    @param url Target PDF download URL.
+    @return Dictionary of HTTP headers.
+    """
+    parsed = urllib.parse.urlparse(url)
+    origin = f"{parsed.scheme}://{parsed.netloc}/" if parsed.scheme and parsed.netloc else ""
+    headers = {
+        "User-Agent": BROWSER_USER_AGENT,
+        "Accept": "application/pdf,application/octet-stream,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if origin:
+        headers["Referer"] = origin
+    return headers
 
 
 def sha256_file(path: Path) -> str:
@@ -42,37 +64,113 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def download_file(url: str, dest: Path, timeout: int = 45) -> None:
-    """@brief Atomically download a remote PDF to a .part staging file, verify the %PDF- header, and rename.
-    @param url Upstream public-domain government PDF URL.
+def get_source_urls(src: dict) -> list[str]:
+    """@brief Return ordered list of primary and fallback mirror URLs for a manifest source entry.
+    @param src Parsed TOML source table from manifest.toml.
+    @return Non-empty deduplicated list of candidate download URLs.
+    """
+    urls: list[str] = []
+    if isinstance(src.get("urls"), list):
+        for u in src["urls"]:
+            if isinstance(u, str) and u.strip() and u.strip() not in urls:
+                urls.append(u.strip())
+    single = src.get("url")
+    if isinstance(single, str) and single.strip() and single.strip() not in urls:
+        urls.insert(0, single.strip())
+    return urls
+
+
+def download_file(
+    url: str,
+    dest: Path,
+    timeout: int = 45,
+    opener: Callable[[urllib.request.Request, int], object] | None = None,
+    max_retries: int = 2,
+    backoff_base: float = 1.5,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> None:
+    """@brief Atomically download a remote PDF to a .part staging file with 429/5xx exponential backoff, verify %PDF- magic bytes, and rename.
+    @param url Upstream public-domain government PDF or archive mirror URL.
     @param dest Destination cache file path.
     @param timeout Network socket timeout in seconds.
+    @param opener Optional injectable HTTP opener for unit testing.
+    @param max_retries Maximum retry count on HTTP 429/5xx transient failures (default: 2).
+    @param backoff_base Base delay in seconds for exponential backoff.
+    @param sleep_fn Sleep callable (injectable for deterministic unit tests).
     @throws ValueError If the downloaded payload lacks a valid %PDF- magic header.
     """
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp, tmp.open("wb") as out:
-            while True:
-                chunk = resp.read(256 * 1024)
-                if not chunk:
-                    break
-                out.write(chunk)
-        # Sanity check PDF magic header
-        with tmp.open("rb") as chk:
-            header = chk.read(5)
-        if header != b"%PDF-":
-            raise ValueError(f"Downloaded payload from {url} is not a valid PDF (header={header!r})")
-        tmp.replace(dest)
-    except Exception:
-        if tmp.exists():
-            tmp.unlink()
-        raise
+    open_fn = opener or (lambda r, t: urllib.request.urlopen(r, timeout=t))
+
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(url, headers=build_request_headers(url))
+        try:
+            with open_fn(req, timeout) as resp, tmp.open("wb") as out:  # type: ignore[union-attr]
+                while True:
+                    chunk = resp.read(256 * 1024)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+            # Strict %PDF- magic header verification (rejects HTML WAF/404 pages such as b'\r\n\r\n<')
+            with tmp.open("rb") as chk:
+                header = chk.read(5)
+            if header != b"%PDF-":
+                raise ValueError(f"Downloaded payload from {url} is not a valid PDF (header={header!r})")
+            tmp.replace(dest)
+            return
+        except urllib.error.HTTPError as exc:
+            if tmp.exists():
+                tmp.unlink()
+            if exc.code in RETRYABLE_HTTP_CODES and attempt < max_retries:
+                delay = backoff_base * (2**attempt)
+                print(
+                    f"[fetch] Transient HTTP {exc.code} for {url}; retrying in {delay:.1f}s ({attempt + 1}/{max_retries})...",
+                    file=sys.stderr,
+                )
+                sleep_fn(delay)
+                continue
+            raise
+        except Exception:
+            if tmp.exists():
+                tmp.unlink()
+            raise
+
+
+def fetch_with_mirrors(
+    src_id: str,
+    urls: list[str],
+    dest: Path,
+    timeout: int = 45,
+    opener: Callable[[urllib.request.Request, int], object] | None = None,
+) -> tuple[str, list[str]]:
+    """@brief Attempt each URL in ordered fallback list until a verified %PDF- payload is downloaded.
+    @param src_id Logical source ID for logging.
+    @param urls Ordered candidate URLs (primary gov URL followed by mirrors).
+    @param dest Destination cache file path.
+    @param timeout Socket timeout per URL in seconds.
+    @param opener Optional injectable HTTP opener for testing.
+    @return Tuple of (winning_url, list_of_errors_from_earlier_mirrors).
+    @throws RuntimeError If all mirrors fail.
+    """
+    errors: list[str] = []
+    for idx, url in enumerate(urls, start=1):
+        try:
+            print(f"[fetch] Trying {src_id} [{idx}/{len(urls)}] <- {url}")
+            download_file(url, dest, timeout=timeout, opener=opener)
+            return url, errors
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            err_msg = f"{url} -> {exc}"
+            errors.append(err_msg)
+            print(f"[fetch] Mirror {idx}/{len(urls)} failed for {src_id}: {exc}", file=sys.stderr)
+    raise RuntimeError("; ".join(errors) if errors else "No download URLs configured")
 
 
 def update_manifest_hashes(manifest_path: Path, hashes: dict[str, str]) -> None:
-    """Safely fill in empty sha256 entries in manifest.toml while preserving comments."""
+    """@brief Fill in sha256 entries in manifest.toml while preserving comments and structure.
+    @param manifest_path Path to manifest.toml.
+    @param hashes Mapping of source id -> lowercase hex SHA-256 digest.
+    """
     lines = manifest_path.read_text(encoding="utf-8").splitlines(keepends=True)
     current_id: str | None = None
     updated = 0
@@ -90,6 +188,7 @@ def update_manifest_hashes(manifest_path: Path, hashes: dict[str, str]) -> None:
 
 
 def main() -> int:
+    """@brief CLI entrypoint for fetching and verifying public-domain manuals from manifest.toml."""
     parser = argparse.ArgumentParser(description="Fetch & verify public-domain manuals from manifest.toml")
     parser.add_argument("--manifest", type=Path, default=Path("manifest.toml"))
     parser.add_argument("--cache-dir", type=Path, default=Path("build/cache/pdfs"))
@@ -106,7 +205,7 @@ def main() -> int:
     parser.add_argument(
         "--allow-fetch-errors",
         action="store_true",
-        help="Continue if an upstream government PDF URL temporarily returns HTTP error/timeout.",
+        help="Continue if an upstream government PDF URL and its fallback mirrors temporarily fail.",
     )
     parser.add_argument(
         "--update-hashes",
@@ -132,12 +231,12 @@ def main() -> int:
 
     sources = manifest.get("sources", [])
     fetched: list[dict[str, str]] = []
-    failed: list[dict[str, str]] = []
+    failed: list[dict[str, object]] = []
     computed_hashes: dict[str, str] = {}
 
     for src in sources:
         src_id = src["id"]
-        url = src["url"]
+        urls = get_source_urls(src)
         filename = src["filename"]
         expected_sha = (src.get("sha256") or "").strip().lower()
         dest = args.cache_dir / filename
@@ -160,9 +259,8 @@ def main() -> int:
                 fetched.append({"id": src_id, "file": str(dest), "sha256": actual, "status": "cached"})
                 continue
 
-        print(f"[fetch] Downloading {src_id} <- {url}")
         try:
-            download_file(url, dest, timeout=args.timeout)
+            winning_url, _prior_errors = fetch_with_mirrors(src_id, urls, dest, timeout=args.timeout)
             actual = sha256_file(dest)
             if expected_sha and actual != expected_sha:
                 dest.unlink(missing_ok=True)
@@ -170,11 +268,19 @@ def main() -> int:
                 print(f"[fetch] ERROR: {msg}", file=sys.stderr)
                 return 3
             computed_hashes[src_id] = actual
-            fetched.append({"id": src_id, "file": str(dest), "sha256": actual, "status": "downloaded"})
-            print(f"[fetch] OK {src_id} (sha256={actual[:16]}...)")
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            print(f"[fetch] WARN: Failed to fetch {src_id}: {exc}", file=sys.stderr)
-            failed.append({"id": src_id, "url": url, "error": str(exc)})
+            fetched.append(
+                {
+                    "id": src_id,
+                    "file": str(dest),
+                    "url": winning_url,
+                    "sha256": actual,
+                    "status": "downloaded",
+                }
+            )
+            print(f"[fetch] OK {src_id} <- {winning_url} (sha256={actual[:16]}...)")
+        except RuntimeError as exc:
+            print(f"[fetch] WARN: All mirrors failed for {src_id}: {exc}", file=sys.stderr)
+            failed.append({"id": src_id, "urls": urls, "error": str(exc)})
             if not args.allow_fetch_errors:
                 return 1
 
