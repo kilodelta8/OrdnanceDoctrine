@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: build_macos.sh
 # @description: Builds a self-contained macOS Ordnance Knowledge.app bundle (bundled kiwix-serve/kiwix-manage + dylibs, AppIcon.icns via sips/iconutil, Tier-0 core ZIM, loopback launcher) and packages it into a drag-and-drop DMG and tarball.
 # @andMore: License: GPL-3.0; Dependencies: macOS sips, iconutil, hdiutil, otool, install_name_tool, codesign, Homebrew kiwix-tools (optional dylibbundler); Target: macOS 13+ (Apple Silicon / Intel); Security: Loopback-only 127.0.0.1:8088 with --blockexternal.
@@ -115,13 +115,19 @@ if [[ "${ICON_ONLY}" -eq 1 ]]; then
   exit 0
 fi
 
-# Locate Core ZIM
+# Locate Core ZIM across both knowledge/dist/ and knowledge/build/dist/
 if [[ -z "${ZIM_PATH}" ]]; then
-  if [[ -f "${REPO_ROOT}/knowledge/build/dist/ordnance-doctrine-core.zim" ]]; then
-    ZIM_PATH="${REPO_ROOT}/knowledge/build/dist/ordnance-doctrine-core.zim"
-  else
-    ZIM_PATH="$(find "${REPO_ROOT}/knowledge/build/dist" -maxdepth 1 -name 'ordnance-doctrine-core*.zim' 2>/dev/null | sort | head -n 1 || true)"
-  fi
+  for search_dir in "${REPO_ROOT}/knowledge/dist" "${REPO_ROOT}/knowledge/build/dist"; do
+    if [[ -f "${search_dir}/ordnance-doctrine-core.zim" ]]; then
+      ZIM_PATH="${search_dir}/ordnance-doctrine-core.zim"
+      break
+    fi
+    found_zim="$(find "${search_dir}" -maxdepth 1 -name 'ordnance-doctrine-core*.zim' 2>/dev/null | sort | head -n 1 || true)"
+    if [[ -n "${found_zim}" ]]; then
+      ZIM_PATH="${found_zim}"
+      break
+    fi
+  done
 fi
 
 if [[ -z "${ZIM_PATH}" || ! -f "${ZIM_PATH}" ]]; then
@@ -245,6 +251,8 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
   <string>${APP_VERSION}</string>
   <key>LSMinimumSystemVersion</key>
   <string>13.0</string>
+  <key>LSUIElement</key>
+  <false/>
   <key>NSHighResolutionCapable</key>
   <true/>
 </dict>
@@ -256,7 +264,7 @@ cat > "${MACOS_DIR}/ordnance-knowledge-launcher" <<'LAUNCHER'
 #!/usr/bin/env bash
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: ordnance-knowledge-launcher
 # @description: Runtime entrypoint for macOS Ordnance Knowledge.app. Atomically indexes bundled Tier-0 ZIM and ~/OrdnanceKnowledge/zims/*.zim into /tmp/ordnance-kiwix-library.xml, starts bundled kiwix-serve on 127.0.0.1:8088 (--blockexternal), and opens the local browser.
 # @andMore: License: GPL-3.0; Dependencies: Bundled kiwix-serve/kiwix-manage, macOS open, curl, xmllint; Target: macOS 13+; Security: Loopback-only, zero external telemetry.
@@ -320,7 +328,7 @@ fi
 mv -f "${TMP_XML}" "${LIBRARY_XML}"
 trap - EXIT
 
-# Reuse/reload running kiwix-serve or launch fresh instance bound strictly to 127.0.0.1:8088
+# Reuse/reload running kiwix-serve (or an existing listener on 8088), else start a fresh loopback instance
 RUNNING=0
 if [[ -f "${PID_FILE}" ]]; then
   EXISTING_PID="$(cat "${PID_FILE}" 2>/dev/null || true)"
@@ -328,6 +336,10 @@ if [[ -f "${PID_FILE}" ]]; then
     kill -HUP "${EXISTING_PID}" 2>/dev/null || true
     RUNNING=1
   fi
+fi
+
+if [[ "${RUNNING}" -eq 0 ]] && curl -fsS --noproxy '*' "${URL}/" >/dev/null 2>&1; then
+  RUNNING=1
 fi
 
 if [[ "${RUNNING}" -eq 0 ]]; then

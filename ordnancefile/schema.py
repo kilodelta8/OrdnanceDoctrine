@@ -1,13 +1,10 @@
-#==========================================
-# @author: John S. Durham
-# @date: 12/09/2026
-# @file: schema.py
-# @description: Defines typed dataclasses and strict schema/security validation rules for Ordnancefile manifests, including [knowledge] and [knowledge.packs] sections.
-# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ (tomllib or tomli); Target: arm64/x86_64/macOS; Security: Enforces loopback-only Kiwix binding (127.0.0.1/::1), Tier-0 rootfs isolation, and OPSEC separation of /data/ordnance-local/.
-#==========================================
-"""@file schema.py
-@brief Strict schema definition, TOML parser, and validator for Ordnancefile ([knowledge] & [knowledge.packs]).
-"""
+'''
+@file schema.py
+@author John S. Durham
+@date 2026-12-10
+@description Typed dataclasses and schema/security validation rules for Ordnancefile manifests, including [knowledge] and [knowledge.packs].
+@andMore License: GPL-3.0. Dependencies: Python 3.11+ (tomllib or tomli). Enforces loopback-only Kiwix binding (127.0.0.1/::1), Tier-0 rootfs isolation, and OPSEC separation of /data/ordnance-local/.
+'''
 
 from __future__ import annotations
 
@@ -33,7 +30,9 @@ HOSTNAME_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{1,252}$")
 
 
 class OrdnancefileError(ValueError):
-    """Raised when an Ordnancefile fails schema or security validation."""
+    '''
+    @brief Raised when an Ordnancefile fails schema or security validation.
+    '''
 
 
 @dataclass(frozen=True)

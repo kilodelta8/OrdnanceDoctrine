@@ -28,5 +28,9 @@ packages/*.changes
 packages/*.tar.*
 packages/*.dsc
 
+# Generated Doxygen HTML & GitHub Pages staging
+docs/doxygen/
+_site/
+
 # OS junk
 .DS_Store

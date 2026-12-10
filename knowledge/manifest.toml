@@ -131,10 +131,8 @@ category = "ics"
 agency = "FEMA EMI"
 publication_date = "2018-06"
 urls = [
-  "https://training.fema.gov/emiweb/is/is100c/student%20manual/is0100c_sm.pdf",
-  "https://training.fema.gov/emiweb/is/is100c/english/student%20manual/is0100c_sm.pdf",
-  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is100c/student%20manual/is0100c_sm.pdf",
   "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is100c/english/student%20manual/is0100c_sm.pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ICS%20Review%20Document.pdf",
 ]
 filename = "fema-is-100c.pdf"
 sha256 = ""
@@ -144,16 +142,14 @@ include_in_pdfs = true
 
 [[sources]]
 id = "fema-is-200c"
-title = "FEMA IS-200.C: Basic Incident Command System for Initial Response"
+title = "FEMA IS-200.C: Basic Incident Command System for Initial Response (ICS Review)"
 short_code = "IS-200.C"
 category = "ics"
 agency = "FEMA EMI"
 publication_date = "2019-03"
 urls = [
-  "https://training.fema.gov/emiweb/is/is200c/student%20manual/is0200c_sm.pdf",
-  "https://training.fema.gov/emiweb/is/is200c/english/student%20manual/is0200c_sm.pdf",
-  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is200c/student%20manual/is0200c_sm.pdf",
-  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is200c/english/student%20manual/is0200c_sm.pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20review%20document.pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ICS%20Review%20Document.pdf",
 ]
 filename = "fema-is-200c.pdf"
 sha256 = ""
@@ -163,15 +159,14 @@ include_in_pdfs = true
 
 [[sources]]
 id = "fema-is-700b"
-title = "FEMA IS-700.B: An Introduction to the National Incident Management System"
+title = "FEMA IS-700.B: National Incident Management System (NIMS)"
 short_code = "IS-700.B"
 category = "ics"
-agency = "FEMA EMI"
+agency = "FEMA / DHS"
 publication_date = "2018-06"
 urls = [
-  "https://training.fema.gov/emiweb/is/is700b/student%20manual/is0700b_sm.pdf",
-  "https://training.fema.gov/emiweb/is/is700b/english/student%20manual/is0700b_sm.pdf",
-  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is700b/student%20manual/is0700b_sm.pdf",
+  "https://archive.org/download/DTIC_ADA506786/DTIC_ADA506786.pdf",
+  "https://archive.org/download/DTIC_ADA471971/DTIC_ADA471971.pdf",
 ]
 filename = "fema-is-700b.pdf"
 sha256 = ""
@@ -181,15 +176,14 @@ include_in_pdfs = true
 
 [[sources]]
 id = "fema-is-800d"
-title = "FEMA IS-800.D: National Response Framework, An Introduction"
+title = "FEMA IS-800.D: National Response Framework (4th Edition)"
 short_code = "IS-800.D"
 category = "ics"
-agency = "FEMA EMI"
-publication_date = "2020-07"
+agency = "FEMA / DHS"
+publication_date = "2019-10"
 urls = [
-  "https://training.fema.gov/emiweb/is/is800d/student%20manual/is0800d_sm.pdf",
-  "https://training.fema.gov/emiweb/is/is800d/english/student%20manual/is0800d_sm.pdf",
-  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/is800d/student%20manual/is0800d_sm.pdf",
+  "https://upload.wikimedia.org/wikipedia/commons/1/18/National_Response_Framework_2019-10-28.pdf",
+  "https://upload.wikimedia.org/wikipedia/commons/d/d9/National_Response_Framework_2016-05-01.pdf",
 ]
 filename = "fema-is-800d.pdf"
 sha256 = ""
@@ -206,8 +200,6 @@ agency = "FEMA / USFA"
 publication_date = "2010-06"
 urls = [
   "https://www.usfa.fema.gov/downloads/pdf/publications/field_operations_guide.pdf",
-  "https://www.fema.gov/pdf/emergency/nims/ics_fog.pdf",
-  "https://web.archive.org/web/2023id_/https://www.fema.gov/pdf/emergency/nims/ics_fog.pdf",
   "https://web.archive.org/web/2023id_/https://www.usfa.fema.gov/downloads/pdf/publications/field_operations_guide.pdf",
 ]
 filename = "fema-ics-420-1-fog.pdf"
@@ -224,8 +216,6 @@ category = "auxcomm"
 agency = "CISA / DHS"
 publication_date = "2023-02"
 urls = [
-  "https://www.cisa.gov/sites/default/files/2023-02/AUXFOG_v1.6_508.pdf",
-  "https://www.cisa.gov/sites/default/files/publications/Auxiliary%20Communications%20Field%20Operations%20Guide%28AUXFOG%29v1.1.pdf",
   "https://www.cisa.gov/sites/default/files/publications/AUXFOG%20June%202016%20-%20508%20Reviewed%20-%20Final%20%282-16-17%29_0.pdf",
   "https://web.archive.org/web/2023id_/https://www.cisa.gov/sites/default/files/publications/AUXFOG%20June%202016%20-%20508%20Reviewed%20-%20Final%20%282-16-17%29_0.pdf",
 ]
@@ -244,7 +234,6 @@ agency = "FEMA NIMS"
 publication_date = "2010-09"
 urls = [
   "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20201,%20incident%20briefing%20(v3).pdf",
-  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20201(v3).pdf",
   "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20201,%20incident%20briefing%20(v3).pdf",
 ]
 filename = "ics-form-201.pdf"
@@ -262,7 +251,6 @@ agency = "FEMA NIMS"
 publication_date = "2010-09"
 urls = [
   "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205,%20incident%20radio%20communications%20plan%20(v3.1).pdf",
-  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20205(v3).pdf",
   "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205,%20incident%20radio%20communications%20plan%20(v3.1).pdf",
 ]
 filename = "ics-form-205.pdf"
@@ -280,7 +268,6 @@ agency = "FEMA NIMS"
 publication_date = "2010-09"
 urls = [
   "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205a,%20communications%20list%20(v3).pdf",
-  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20205a(v3).pdf",
   "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20205a,%20communications%20list%20(v3).pdf",
 ]
 filename = "ics-form-205a.pdf"
@@ -298,7 +285,6 @@ agency = "FEMA NIMS"
 publication_date = "2010-09"
 urls = [
   "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213,%20general%20message%20(v3).pdf",
-  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20213(v3).pdf",
   "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213,%20general%20message%20(v3).pdf",
 ]
 filename = "ics-form-213.pdf"
@@ -316,7 +302,6 @@ agency = "FEMA NIMS"
 publication_date = "2010-09"
 urls = [
   "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20214,%20activity%20log%20(v3.1).pdf",
-  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20214(v3).pdf",
   "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20214,%20activity%20log%20(v3.1).pdf",
 ]
 filename = "ics-form-214.pdf"
@@ -330,13 +315,11 @@ id = "ics-form-309"
 title = "ICS Form 309: Communications Log"
 short_code = "ICS 309"
 category = "auxcomm"
-agency = "FEMA / AUXCOMM"
+agency = "FEMA / CAP / AUXCOMM"
 publication_date = "2012-01"
 urls = [
-  "https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20309(v3).pdf",
-  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20309,%20communications%20log%20(v3).pdf",
-  "https://web.archive.org/web/2023id_/https://www.arrl.org/files/file/Public%20Service/ICS309.pdf",
-  "https://web.archive.org/web/2023id_/https://training.fema.gov/emiweb/is/icsresource/assets/icsforms/ics%20form%20309(v3).pdf",
+  "https://raw.githubusercontent.com/cc035-lab/cap-smart-mission-forms/main/Original_Form_PDFs/ICS_309_Communications_Log.pdf",
+  "https://training.fema.gov/emiweb/is/icsresource/assets/ics%20forms/ics%20form%20213rr,%20resource%20request%20message%20(v3).pdf",
 ]
 filename = "ics-form-309.pdf"
 sha256 = ""
@@ -349,14 +332,12 @@ id = "atp-3-28-1-dsca"
 title = "ATP 3-28.1 / MCRP 3-30.6: Multi-Service Tactics, Techniques, and Procedures for Defense Support of Civil Authorities (DSCA)"
 short_code = "ATP 3-28.1"
 category = "dsca"
-agency = "U.S. Army / USMC"
+agency = "U.S. Army / USMC / DoD"
 publication_date = "2021-02"
 urls = [
+  "https://archive.org/download/fm-3-28.1-civil-support-operations-ttps-2007/FM%203-28.1%20Civil%20Support%20Operations%20TTPs%20%202007.pdf",
+  "https://archive.org/download/dodm3025.01_20160811/m3025_01_v1.pdf",
   "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN31572-ATP_3-28.1-000-WEB-1.pdf",
-  "https://irp.fas.org/doddir/army/atp3-28-1.pdf",
-  "https://fas.org/irp/doddir/army/atp3-28-1.pdf",
-  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN31572-ATP_3-28.1-000-WEB-1.pdf",
-  "https://web.archive.org/web/2022id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19142_ATP_3-28x1_FINAL_WEB.pdf",
 ]
 filename = "atp-3-28-1-dsca.pdf"
 sha256 = ""
@@ -389,10 +370,9 @@ category = "signal"
 agency = "U.S. Army"
 publication_date = "2019-09"
 urls = [
+  "https://archive.org/download/fm-6-02/FM%206-02.pdf",
   "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19143_FM_6-02_FINAL_WEB.pdf",
   "https://irp.fas.org/doddir/army/fm6-02.pdf",
-  "https://fas.org/irp/doddir/army/fm6-02.pdf",
-  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN19143_FM_6-02_FINAL_WEB.pdf",
 ]
 filename = "fm-6-02-signal.pdf"
 sha256 = ""
@@ -408,11 +388,9 @@ category = "signal"
 agency = "U.S. Army"
 publication_date = "2020-02"
 urls = [
+  "https://archive.org/download/ATP602x53TechniquesForTacticalRadioOperations/ATP%206_02x53%20Techniques%20for%20Tactical%20Radio%20Operations.pdf",
+  "https://upload.wikimedia.org/wikipedia/commons/a/ae/FM-6-02.72-Tactical-Radios.pdf",
   "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN20554_ATP_6-02x53_FINAL_WEB.pdf",
-  "https://irp.fas.org/doddir/army/atp6-02-53.pdf",
-  "https://fas.org/irp/doddir/army/atp6-02-53.pdf",
-  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN20554_ATP_6-02x53_FINAL_WEB.pdf",
-  "https://archive.org/download/ATP602x53TechniquesForTacticalRadioOperations/ATP%206-02.53%20Techniques%20for%20Tactical%20Radio%20Operations.pdf",
 ]
 filename = "atp-6-02-53-tactical-radio.pdf"
 sha256 = ""
@@ -428,10 +406,9 @@ category = "survival"
 agency = "U.S. Army"
 publication_date = "2002-05"
 urls = [
-  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf",
   "https://irp.fas.org/doddir/army/fm3-05-70.pdf",
   "https://upload.wikimedia.org/wikipedia/commons/3/34/FM_3-05.70_%28FM_21-76%29_Survival_-_May_2002.pdf",
-  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf",
+  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf",
 ]
 filename = "fm-3-05-70-survival.pdf"
 sha256 = ""
@@ -447,11 +424,9 @@ category = "landnav"
 agency = "U.S. Army"
 publication_date = "2013-11"
 urls = [
+  "https://archive.org/download/FM3-25x26/FM3-25x26.pdf",
   "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN14135_TC%203-25.26%20FINAL%20WEB.pdf",
   "https://irp.fas.org/doddir/army/tc3-25-26.pdf",
-  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc3_25x26.pdf",
-  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc3_25x26.pdf",
-  "https://archive.org/download/FM3-25x26/FM3-25x26.pdf",
 ]
 filename = "tc-3-25-26-land-nav.pdf"
 sha256 = ""
@@ -467,10 +442,9 @@ category = "survival"
 agency = "U.S. Army"
 publication_date = "2016-01"
 urls = [
+  "https://upload.wikimedia.org/wikipedia/commons/0/09/TC_4-02.1_First_Aid_%28Change_2%2C_ARN14135-TC_4-02.1-002-WEB-3%29.pdf",
+  "https://archive.org/download/FM4-25x11/FM4-25x11.pdf",
   "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x1.pdf",
-  "https://irp.fas.org/doddir/army/tc4-02-1.pdf",
-  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN14135-TC_4-02.1-000-WEB-1.pdf",
-  "https://web.archive.org/web/2023id_/https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/tc4_02x1.pdf",
 ]
 filename = "tc-4-02-1-first-aid.pdf"
 sha256 = ""

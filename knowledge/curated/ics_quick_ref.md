@@ -22,7 +22,7 @@
 ### Command Staff (Reports Directly to Incident Commander)
 | Role | Identifier | Primary Responsibilities |
 | :--- | :--- | :--- |
-| **Incident Commander (IC)** | IC | Overall incident authority, sets objectives/priorities, approves IAP and resource orders, ensures responder safety. Performs all unstaffed functions until delegated. |
+| **Incident Commander (IC)** | IC | Overall incident authority, sets objectives/priorities, approves IAP and resource orders, and oversees responder safety. Performs all unstaffed functions until delegated. |
 | **Public Information Officer** | PIO | Single point of contact for media and public warnings; coordinates with Joint Information Center (JIC); requires IC approval before release. |
 | **Safety Officer** | SOFR | Monitors incident operations for hazards; holds **immediate emergency authority to stop or prevent unsafe acts** outside normal chain of command; prepares ICS 208 Safety Plan. |
 | **Liaison Officer** | LOFR | Point of contact for Assisting and Cooperating Agencies (e.g., Red Cross, NGOs, State Defense Force LNO, AUXCOMM/ARES coordinators). |

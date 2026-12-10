@@ -21,6 +21,7 @@
 
 <p align="center">
   <a href="https://kilodelta8.github.io/OrdnanceDoctrine/"><strong>Project Site &amp; Downloads</strong></a> ·
+  <a href="https://kilodelta8.github.io/OrdnanceDoctrine/api/"><strong>API Reference (Doxygen)</strong></a> ·
   <a href="https://github.com/kilodelta8/OrdnanceDoctrine/releases/latest"><strong>Latest Release</strong></a> ·
   <a href="docs/project-nomad-coexistence.md"><strong>Project NOMAD Guide</strong></a> ·
   <a href="https://kilodelta8.github.io/OrdnanceOS/"><strong>OrdnanceOS</strong></a>
@@ -127,6 +128,7 @@ python3 -m unittest discover -s tests -v
 | [ordnanced/](ordnanced/include/ordnance/knowledge_handler.hpp) | C++20 & Python `OrdnanceBus` `knowledge.search` IPC handler + EMCON / Red-Light Nginx hooks |
 | [ordnance-control-center/](ordnance-control-center/knowledge_panel.py) | GTK4 & web UI Knowledge / Doctrine inventory panel and quick-launch bar |
 | [docs/](docs/index.html) | Static GitHub Pages site (`docs/index.html`, tactical olive CSS, dynamic release downloader) |
+| [Doxyfile](Doxyfile) | Doxygen configuration generating API documentation for [GitHub Pages `/api/`](https://kilodelta8.github.io/OrdnanceDoctrine/api/) |
 | [.github/workflows/](.github/workflows/build-release.yml) | Multi-platform CI/CD (`build-release.yml`, `deploy-pages.yml`, `build-doctrine-zim.yml`) |
 
 ---
@@ -136,4 +138,4 @@ python3 -m unittest discover -s tests -v
 - **[OrdnanceOS](https://github.com/kilodelta8/OrdnanceOS)** ([Site](https://kilodelta8.github.io/OrdnanceOS/)) — Offline-first tactical Linux distribution for Raspberry Pi 5 (`arm64`) and Ubuntu (`x86_64`).
 - **[OrdnanceMesh](https://github.com/kilodelta8/OrdnanceMesh)** — Tactical LoRa / Meshtastic mesh coordination and bridge tooling.
 - **[KiloCW](https://github.com/kilodelta8/KiloCW)** — High-speed tactical CW / Morse training and field copy utility.
-- **[Ordnance Knowledge Pages](https://kilodelta8.github.io/OrdnanceDoctrine/)** — Static download portal and architecture reference.
+- **[Ordnance Knowledge Pages](https://kilodelta8.github.io/OrdnanceDoctrine/)** — Static download portal and architecture reference ([Doxygen API Docs](https://kilodelta8.github.io/OrdnanceDoctrine/api/)).

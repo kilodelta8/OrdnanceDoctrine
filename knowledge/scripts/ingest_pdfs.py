@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-#==========================================
-# @author: John S. Durham
-# @date: 12/10/2026
-# @file: ingest_pdfs.py
-# @description: Extracts structured text, font-size-detected headings, tables, and embedded raster diagrams from cached government PDFs into Xapian-indexable Markdown for ordnance-doctrine-core.zim.
-# @andMore: License: GPL-3.0; Dependencies: PyMuPDF (fitz), tomllib/tomli; Target: arm64/x86_64/macOS build hosts; Security: Strips all http/https strings during ingestion to enforce zero external URL leakage in Tier-0 HTML5 output.
-#==========================================
-"""@file ingest_pdfs.py
-@brief Extract structured Markdown, headings, tables, and diagrams from cached government PDFs.
-"""
+'''
+@file ingest_pdfs.py
+@author John S. Durham
+@date 2026-12-10
+@description Extracts text, font-size-detected headings, tables, and diagrams from cached government PDFs into Xapian-indexable Markdown for ordnance-doctrine-core.zim.
+@andMore License: GPL-3.0. Dependencies: PyMuPDF (pymupdf/fitz), tomllib/tomli. Strips http/https strings during ingestion so zero external URLs leak into Tier-0 HTML5 output.
+'''
 
 from __future__ import annotations
 
@@ -25,27 +22,28 @@ except ModuleNotFoundError:  # pragma: no cover
     import tomli as tomllib  # type: ignore[no-redef]
 
 
-## @brief Regular expression matching any external HTTP/HTTPS URL for offline sanitization.
+# Matches external HTTP/HTTPS URLs so extracted PDF text stays air-gapped.
 URL_RE = re.compile(r"https?://[^\s<>()\"']+", re.IGNORECASE)
-## @brief Regular expression collapsing horizontal whitespace runs inside extracted PDF lines.
 WHITESPACE_RE = re.compile(r"[ \t]+")
 
 
 def sanitize_text(text: str) -> str:
-    """@brief Strip external URL schemes and NUL bytes so zero http/https leaks enter html_core.
+    '''
+    @brief Strip external URL schemes and NUL bytes so zero http/https leaks enter html_core.
     @param text Raw text extracted from a PDF span or table cell.
     @return Offline-sanitized text string.
-    """
+    '''
     text = URL_RE.sub("[external-ref-removed-offline]", text)
     text = text.replace("\x00", "")
     return text
 
 
 def format_table_markdown(rows: list[list[str | None]]) -> str:
-    """@brief Convert a PyMuPDF 2D table cell matrix into a GitHub-Flavored Markdown table.
-    @param rows List of extracted table rows containing cell strings or None.
-    @return Rendered Markdown table string, or empty string if no non-empty rows exist.
-    """
+    '''
+    @brief Convert a PyMuPDF 2D cell matrix into a Markdown table.
+    @param rows Extracted table rows containing cell strings or None.
+    @return Rendered Markdown table, or empty string if no non-empty rows exist.
+    '''
     cleaned: list[list[str]] = []
     for row in rows:
         cells = [
@@ -65,7 +63,10 @@ def format_table_markdown(rows: list[list[str | None]]) -> str:
 
 
 def _import_pymupdf():
-    """@brief Import PyMuPDF cleanly using the canonical `pymupdf` module name to silence FutureWarning."""
+    '''
+    @brief Import PyMuPDF via the canonical pymupdf module name to silence FutureWarning.
+    @return Imported PyMuPDF module object.
+    '''
     try:
         import pymupdf as fitz  # type: ignore[import-not-found]
     except ImportError:
@@ -74,6 +75,14 @@ def _import_pymupdf():
 
 
 def extract_pdf_to_markdown(pdf_path: Path, src_meta: dict, out_dir: Path, max_diagrams: int = 24) -> dict:
+    '''
+    @brief Convert a single cached PDF into Markdown text, tables, and extracted PNG diagrams.
+    @param pdf_path Path to the source PDF file.
+    @param src_meta Manifest metadata table for this manual.
+    @param out_dir Output directory for generated Markdown and diagram PNGs.
+    @param max_diagrams Maximum embedded raster figures extracted per manual.
+    @return Dictionary containing ingestion metadata (page count, diagram count, output paths).
+    '''
     fitz = _import_pymupdf()
 
     doc_id = src_meta["id"]
@@ -210,6 +219,10 @@ def extract_pdf_to_markdown(pdf_path: Path, src_meta: dict, out_dir: Path, max_d
 
 
 def main() -> int:
+    '''
+    @brief CLI entrypoint for batch PDF-to-Markdown ingestion.
+    @return Process exit code (0 on success).
+    '''
     parser = argparse.ArgumentParser(description="Ingest cached government PDFs into Markdown + diagrams")
     parser.add_argument("--manifest", type=Path, default=Path("manifest.toml"))
     parser.add_argument("--cache-dir", type=Path, default=Path("build/cache/pdfs"))

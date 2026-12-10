@@ -1,0 +1,73 @@
+#==========================================
+# @author: John S. Durham
+# @date: 12/10/2026
+# @file: Doxyfile
+# @description: Doxygen API documentation configuration for OrdnanceDoctrine covering the Python ZIM pipeline, C++20 OrdnanceBus handler, shell/macOS packaging scripts, and Markdown doctrine docs.
+# @andMore: License: GPL-3.0; Output: docs/doxygen/html/ (published to GitHub Pages /api/); Sets PYTHON_DOCSTRING = NO so @file/@brief/@param/@return tags inside Python ''' docstrings render properly.
+#==========================================
+
+PROJECT_NAME           = "OrdnanceDoctrine"
+PROJECT_BRIEF          = "Offline ZIM Knowledge Base & Civil Defense Doctrine Pipeline for OrdnanceOS"
+PROJECT_LOGO           = docs/assets/img/ordnance-knowledge-icon.png
+
+OUTPUT_DIRECTORY       = docs/doxygen
+CREATE_SUBDIRS         = NO
+ALLOW_UNICODE_NAMES    = YES
+
+# Input sources and exclusions
+INPUT                  = README.md \
+                         knowledge/scripts \
+                         knowledge/curated \
+                         packages/ordnance-knowledge \
+                         packaging/macos \
+                         ordnanced \
+                         ordnancefile \
+                         ordnance-control-center
+RECURSIVE              = YES
+EXCLUDE                = knowledge/build \
+                         knowledge/dist \
+                         dist \
+                         .venv \
+                         .git \
+                         docs/doxygen \
+                         _site \
+                         ordnanced/build
+EXCLUDE_PATTERNS       = */__pycache__/* \
+                         */.debhelper/*
+FILE_PATTERNS          = *.py *.sh *.md *.c *.cpp *.h *.hpp
+USE_MDFILE_AS_MAINPAGE = README.md
+
+# Extraction and Python docstring behavior
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+OPTIMIZE_OUTPUT_JAVA   = NO
+PYTHON_DOCSTRING       = NO
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+AUTOLINK_SUPPORT       = YES
+
+# HTML output (LaTeX disabled for fast CI builds)
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_COLORSTYLE        = DARK
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+GENERATE_LATEX         = NO
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+
+# Graphviz diagrams (degrades cleanly if dot is unavailable)
+HAVE_DOT               = YES
+UML_LOOK               = YES
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+
+# Diagnostics
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_AS_ERROR          = NO

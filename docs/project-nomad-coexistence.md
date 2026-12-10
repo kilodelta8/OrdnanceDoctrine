@@ -37,5 +37,5 @@ docker compose \
 ## Deduplication & EMCON Guarantees
 
 1. `ordnance-kiwix-reindex` canonicalizes every discovered `.zim` path (`realpath`) before calling `kiwix-manage`, so bind-mounts or symlinks pointing back to `/data/kiwix/` never produce duplicate entries in `/run/ordnance-kiwix/library.xml`.
-2. Both native `kiwix-serve` (`127.0.0.1:8088`) and NOMAD's container (`127.0.0.1:8089`) bind strictly to loopback; all LAN traffic passes through Nginx (`10.88.0.1:80`, `wiki.ordnance.local`), ensuring `EMCON-SILENT` and `Red-Light Night Vision` remain universally enforced.
+2. Both native `kiwix-serve` (`127.0.0.1:8088`) and NOMAD's container (`127.0.0.1:8089`) bind strictly to loopback; all LAN traffic passes through Nginx (`10.88.0.1:80`, `wiki.ordnance.local`), keeping `EMCON-SILENT` and `Red-Light Night Vision` enforced across both services.
 3. Operator-specific data (`operator.toml`, filled ICS-205/213 forms, repeater lists) NEVER lives in `/data/kiwix/` — keep it strictly inside LUKS2-encrypted `/data/ordnance-local/`.

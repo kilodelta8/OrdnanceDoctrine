@@ -1,13 +1,10 @@
-#==========================================
-# @author: John S. Durham
-# @date: 12/09/2026
-# @file: knowledge_backend.py
-# @description: Headless inventory, SHA-256 checksum verifier, USB reindex trigger, and loopback quick-launch action controller for the ordnance-control-center Knowledge / Doctrine tab.
-# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ stdlib, ordnance-kiwix-reindex; Target: arm64 (RPi 5) / x86_64 (Ubuntu GNOME/MATE); Security: All quick-launch links target loopback http://127.0.0.1:8088.
-#==========================================
-"""@file knowledge_backend.py
-@brief Backend ZIM inventory and action controller for ordnance-control-center Knowledge / Doctrine view.
-"""
+'''
+@file knowledge_backend.py
+@author John S. Durham
+@date 2026-12-10
+@description Headless ZIM inventory scanner, SHA-256 verifier, USB reindex trigger, and loopback quick-launch controller for the ordnance-control-center Knowledge / Doctrine tab.
+@andMore License: GPL-3.0. All quick-launch links target loopback http://127.0.0.1:8088.
+'''
 
 from __future__ import annotations
 
@@ -83,7 +80,9 @@ def _read_dir_checksums(directory: Path) -> dict[str, str]:
 
 
 class KnowledgeInventoryService:
-    """Provides live ZIM tier inventory, SHA-256 verification, USB reindexing, and quick-launch URLs."""
+    '''
+    @brief Scans Tier 0/1/2/USB ZIM directories, checks SHA-256 digests, triggers reindexing, and builds quick-launch links.
+    '''
 
     def __init__(
         self,
@@ -201,7 +200,10 @@ class KnowledgeInventoryService:
         ]
 
     def reindex_and_mount_usb(self) -> tuple[bool, str]:
-        """Invoke ordnance-kiwix-reindex to atomically refresh /run/ordnance-kiwix/library.xml."""
+        '''
+        @brief Run ordnance-kiwix-reindex to atomically rebuild /run/ordnance-kiwix/library.xml.
+        @return Tuple of (success_bool, command_output_text).
+        '''
         if not shutil.which(self.reindex_bin) and not Path(self.reindex_bin).is_file():
             return False, f"Reindex binary not found: {self.reindex_bin}"
         proc = subprocess.run(

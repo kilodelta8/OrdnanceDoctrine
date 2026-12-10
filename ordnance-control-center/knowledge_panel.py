@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-#==========================================
-# @author: John S. Durham
-# @date: 12/09/2026
-# @file: knowledge_panel.py
-# @description: GTK4/Libadwaita Knowledge & Doctrine panel for ordnance-control-center displaying branded header logo, hicolor tab icon, Tier 0/1/2/USB ZIM inventory with SHA-256 verification, USB reindex button, and loopback quick-launch bar.
-# @andMore: License: GPL-3.0; Dependencies: PyGObject (GTK 4.0) for GUI mode, Python 3.11+ stdlib for --json headless mode; Target: arm64/x86_64 OrdnanceOS desktop; Usage: knowledge_panel.py [--tab=knowledge] [--json].
-#==========================================
-"""@file knowledge_panel.py
-@brief GTK4 Knowledge / Doctrine UI panel and headless JSON diagnostic CLI for ordnance-control-center.
-"""
+'''
+@file knowledge_panel.py
+@author John S. Durham
+@date 2026-12-10
+@description GTK4/Libadwaita Knowledge & Doctrine panel for ordnance-control-center displaying the branded header logo, hicolor tab icon, Tier 0/1/2/USB ZIM inventory with SHA-256 verification, USB reindex button, and loopback quick-launch bar.
+@andMore License: GPL-3.0. Dependencies: PyGObject (GTK 4.0) for GUI mode, Python 3.11+ stdlib for --json headless mode. Usage: knowledge_panel.py [--tab=knowledge] [--json].
+'''
 
 from __future__ import annotations
 
@@ -28,7 +25,10 @@ TAB_ICON_NAME = "ordnance-knowledge"
 
 
 def resolve_brand_logo_path() -> Path | None:
-    """Resolve the installed Control Center logo, falling back to repo-local build assets."""
+    '''
+    @brief Resolve the installed Control Center logo path, falling back to repo-local assets.
+    @return Path to PNG logo or None if absent.
+    '''
     repo_root = Path(__file__).resolve().parent.parent
     candidates = [
         Path(os.environ.get("ORDNANCE_BRAND_LOGO", "/usr/share/ordnance/static/ordnance-knowledge-logo.png")),
@@ -43,7 +43,10 @@ def resolve_brand_logo_path() -> Path | None:
 
 
 def resolve_brand_icon_path() -> Path | None:
-    """Fallback icon PNG path when running outside an installed hicolor icon theme."""
+    '''
+    @brief Resolve a fallback icon PNG path when running outside an installed hicolor icon theme.
+    @return Path to 48x48 icon PNG or None if absent.
+    '''
     repo_root = Path(__file__).resolve().parent.parent
     candidates = [
         Path("/usr/share/icons/hicolor/48x48/apps/ordnance-knowledge.png"),
@@ -57,7 +60,10 @@ def resolve_brand_icon_path() -> Path | None:
 
 
 def get_tab_descriptor() -> dict:
-    """Metadata consumed by ordnance-control-center's sidebar/tab strip registry."""
+    '''
+    @brief Return tab metadata consumed by the ordnance-control-center sidebar registry.
+    @return Dictionary containing id, title, icon_name, icon_fallback_path, and logo_path.
+    '''
     logo = resolve_brand_logo_path()
     icon = resolve_brand_icon_path()
     return {
@@ -76,7 +82,10 @@ def open_local_url(url: str) -> None:
 
 
 def build_sidebar_tab_row():
-    """Build the sidebar/tab strip entry using the `ordnance-knowledge` hicolor icon."""
+    '''
+    @brief Build the sidebar tab row using the ordnance-knowledge hicolor icon.
+    @return Configured Gtk.Box widget.
+    '''
     import gi
 
     gi.require_version("Gtk", "4.0")
@@ -94,7 +103,11 @@ def build_sidebar_tab_row():
 
 
 def build_gtk_panel(service: KnowledgeInventoryService):
-    """Construct the GTK4/Adwaita Knowledge & Doctrine view widget."""
+    '''
+    @brief Build the GTK4/Adwaita Knowledge & Doctrine view widget.
+    @param service KnowledgeInventoryService instance backing inventory and actions.
+    @return Root Gtk.Box widget for the panel.
+    '''
     import gi
 
     gi.require_version("Gtk", "4.0")

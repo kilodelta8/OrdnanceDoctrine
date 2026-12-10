@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-#==========================================
-# @author: John S. Durham
-# @date: 12/09/2026
-# @file: ordnance_knowledge_bus.py
-# @description: Python reference OrdnanceBus (ordnanced) IPC bridge implementing knowledge.search, OPDS v2 catalog queries against loopback kiwix-serve, and atomic Nginx EMCON-SILENT / Red-Light Night Vision state hooks.
-# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ stdlib; Target: arm64/x86_64/macOS; Security: Refuses non-loopback Kiwix URLs and disables ambient HTTP proxies via ProxyHandler({}).
-#==========================================
-"""@file ordnance_knowledge_bus.py
-@brief OrdnanceBus (ordnanced) Python IPC handler for local Kiwix search and EMCON/Red-Light Nginx hooks.
-"""
+'''
+@file ordnance_knowledge_bus.py
+@author John S. Durham
+@date 2026-12-10
+@description Python reference OrdnanceBus (ordnanced) IPC bridge implementing knowledge.search, OPDS v2 catalog queries against loopback kiwix-serve, and atomic Nginx EMCON-SILENT / Red-Light Night Vision hooks.
+@andMore License: GPL-3.0. Refuses non-loopback Kiwix URLs and bypasses ambient HTTP proxies via ProxyHandler({}).
+'''
 
 from __future__ import annotations
 

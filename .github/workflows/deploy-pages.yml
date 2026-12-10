@@ -1,9 +1,9 @@
 #==========================================
 # @author: John S. Durham
-# @date: 12/09/2026
+# @date: 12/10/2026
 # @file: deploy-pages.yml
-# @description: GitHub Actions workflow deploying the static Ordnance Knowledge GitHub Pages portal from ./docs on pushes to main or manual dispatch.
-# @andMore: License: GPL-3.0; Actions: configure-pages@v5, upload-pages-artifact@v3, deploy-pages@v4; Target: https://kilodelta8.github.io/OrdnanceDoctrine/.
+# @description: GitHub Actions workflow generating the Doxygen API reference, staging the static Ordnance Knowledge landing page alongside /api/, and deploying _site/ to GitHub Pages.
+# @andMore: License: GPL-3.0; Actions: configure-pages@v5, upload-pages-artifact@v3, deploy-pages@v4; Target: https://kilodelta8.github.io/OrdnanceDoctrine/ and /api/.
 #==========================================
 name: Deploy Ordnance Knowledge GitHub Pages
 
@@ -13,7 +13,14 @@ on:
       - main
     paths:
       - "docs/**"
-      - ".github/workflows/deploy-pages.yml"
+      - "knowledge/scripts/**"
+      - "packaging/macos/**"
+      - "ordnanced/**"
+      - "ordnancefile/**"
+      - "ordnance-control-center/**"
+      - "README.md"
+      - "Doxyfile"
+      - ".github/workflows/*pages*.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,24 +33,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy static site from docs/
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Build landing site and Doxygen API docs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Doxygen and Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen graphviz
+
+      - name: Generate Doxygen API reference
+        run: |
+          doxygen Doxyfile
+          test -f docs/doxygen/html/index.html
+
+      - name: Stage static landing site and API reference in _site/
+        run: |
+          rm -rf _site
+          mkdir -p _site/api
+          cp docs/index.html _site/index.html
+          cp -R docs/assets _site/assets
+          cp -R docs/doxygen/html/. _site/api/
+          touch _site/.nojekyll
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact from ./docs
+      - name: Upload Pages artifact from _site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./docs
+          path: _site
 
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

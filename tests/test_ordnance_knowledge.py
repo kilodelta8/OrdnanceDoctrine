@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-#==========================================
-# @author: John S. Durham
-# @date: 12/10/2026
-# @file: test_ordnance_knowledge.py
-# @description: Automated unit and integration verification suite covering Ordnancefile schema enforcement, OrdnanceBus search/EMCON/Red-Light hooks, ordnance-packs CLI, atomic ordnance-kiwix-reindex resilience, zero-URL-leak audit, branding PNGs, and .desktop spec compliance.
-# @andMore: License: GPL-3.0; Dependencies: Python 3.11+ unittest stdlib, xmllint; Target: arm64/x86_64/macOS; Usage: python3 -m unittest discover -s tests -v.
-#==========================================
-"""@file test_ordnance_knowledge.py
-@brief Comprehensive verification suite for the OrdnanceOS Offline Knowledge Base subsystem.
-"""
+'''
+@file test_ordnance_knowledge.py
+@author John S. Durham
+@date 2026-12-10
+@description Unit and integration test suite covering Ordnancefile schema validation, OrdnanceBus search/EMCON/Red-Light hooks, ordnance-packs CLI, atomic ordnance-kiwix-reindex resilience, zero-URL-leak checks, branding PNGs, .desktop spec validation, ZIM metadata limits, mirror fallback, and workflow YAML schema.
+@andMore License: GPL-3.0. Usage: python3 -m unittest discover -s tests -v.
+'''
 
 from __future__ import annotations
 
@@ -229,7 +226,7 @@ class TestAtomicReindexResilience(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, res.stderr)
             xml_text = (run / "library.xml").read_text(encoding="utf-8")
-            # Deduplication ensures core ZIM appears exactly once
+            # Deduplication keeps the core ZIM listed once even when symlinked across tiers
             self.assertEqual(xml_text.count("<book "), 1)
             self.assertIn("ordnance-doctrine-core.zim", xml_text)
 

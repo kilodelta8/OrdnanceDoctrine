@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-#==========================================
-# @author: John S. Durham
-# @date: 12/09/2026
-# @file: render_site.py
-# @description: Renders the self-contained HTML5 doctrine site (index, category indices, structured manual pages with TOC and inline SVG diagrams, interactive ICS forms, redirects.tsv, and Tier-1 PDF archive tree) for Kiwix ZIM compilation.
-# @andMore: License: GPL-3.0; Dependencies: jinja2, markdown, beautifulsoup4, tomllib/tomli (with stdlib fallbacks); Target: arm64/x86_64/macOS; Security: Strictly scrubs any external URL/CDN/font schemes from rendered HTML5 output.
-#==========================================
-"""@file render_site.py
-@brief Render the air-gapped HTML5 doctrine site, interactive ICS forms, redirects.tsv, and Tier-1 PDF tree.
-"""
+'''
+@file render_site.py
+@author John S. Durham
+@date 2026-12-10
+@description Renders the self-contained HTML5 doctrine site (dashboard, category pages, manual pages with TOC and inline SVG diagrams, interactive ICS forms, redirects.tsv, and Tier-1 PDF archive tree) for Kiwix ZIM compilation.
+@andMore License: GPL-3.0. Dependencies: jinja2, markdown, beautifulsoup4, tomllib/tomli (with stdlib fallbacks). Scrubs all external URL/CDN/font schemes from rendered HTML5 output.
+'''
 
 from __future__ import annotations
 
@@ -57,17 +54,30 @@ CURATED_DIAGRAMS: dict[str, tuple[str, str]] = {
 
 
 def slugify(text: str) -> str:
+    '''
+    @brief Convert heading text into a lowercase URL/anchor slug.
+    @param text Heading string.
+    @return ASCII kebab-case slug.
+    '''
     slug = SLUG_RE.sub("-", text.lower()).strip("-")
     return slug or "section"
 
 
 def strip_external_urls(content: str) -> str:
-    """Guarantee zero http://, https://, //cdn., or Google Fonts leaks in rendered HTML5."""
+    '''
+    @brief Remove http/https, //cdn., and Google Fonts strings from rendered HTML5.
+    @param content Rendered HTML string.
+    @return Offline-sanitized HTML string.
+    '''
     return EXTERNAL_URL_RE.sub("[offline-ref]", content)
 
 
 def fallback_markdown_to_html(md_text: str) -> str:
-    """Complete stdlib Markdown renderer fallback when python-markdown is unavailable."""
+    '''
+    @brief Minimal stdlib Markdown renderer used when python-markdown is not installed.
+    @param md_text Markdown source string.
+    @return Rendered HTML fragment.
+    '''
     lines = md_text.splitlines()
     out: list[str] = []
     i = 0
@@ -206,7 +216,9 @@ def markdown_to_html_with_toc(md_text: str) -> tuple[str, list[dict]]:
 
 
 class SiteRenderer:
-    """Uses Jinja2 templates when installed, with a faithful stdlib fallback renderer."""
+    '''
+    @brief HTML5 page renderer backed by Jinja2 templates with a stdlib fallback.
+    '''
 
     def __init__(self, templates_dir: Path) -> None:
         self.templates_dir = templates_dir

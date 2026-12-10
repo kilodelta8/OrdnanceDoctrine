@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-#==========================================
-# @author: John S. Durham
-# @date: 12/10/2026
-# @file: fetch_sources.py
-# @description: Downloads public-domain U.S. government doctrine PDFs pinned in manifest.toml using realistic browser headers, ordered fallback mirror URLs, strict %PDF- magic byte verification, and SHA-256 checksum validation.
-# @andMore: License: GPL-3.0 / Public Domain corpus; Dependencies: Python 3.11+ (tomllib or tomli); Target: arm64/x86_64/macOS build hosts; Supports --offline-curated-only, --strict-hashes, and multi-mirror urls = [...] lists in manifest.toml.
-#==========================================
-"""@file fetch_sources.py
-@brief Fetch and SHA-256 verify public-domain U.S. government doctrine manuals with mirror fallback support.
-"""
+'''
+@file fetch_sources.py
+@author John S. Durham
+@date 2026-12-10
+@description Downloads and verifies public-domain FEMA, CISA, and US Army doctrine PDFs against manifest.toml using browser headers, ordered mirror fallback, and %PDF- magic checks.
+@andMore License: GPL-3.0 / Public Domain corpus. Dependencies: Python 3.11+ (tomllib or tomli). Supports --offline-curated-only, --strict-hashes, and urls = [...] mirror lists.
+'''
 
 from __future__ import annotations
 
@@ -29,17 +26,18 @@ except ModuleNotFoundError:  # pragma: no cover
     import tomli as tomllib  # type: ignore[no-redef]
 
 
-## @brief Realistic browser User-Agent to avoid WAF/hotlink 403 and HTML splash pages on .gov/.mil portals.
+# Browser User-Agent avoids WAF 403s and HTML splash pages on .gov/.mil portals.
 BROWSER_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
-## @brief HTTP status codes eligible for retry with exponential backoff.
+# HTTP status codes retried with exponential backoff.
 RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
 
 
 def build_request_headers(url: str) -> dict[str, str]:
-    """@brief Build browser-compatible HTTP request headers with origin-matched Referer.
+    '''
+    @brief Build browser-like HTTP headers with an origin-matched Referer.
     @param url Target PDF download URL.
-    @return Dictionary of HTTP headers.
-    """
+    @return Mapping of HTTP header names to values.
+    '''
     parsed = urllib.parse.urlparse(url)
     origin = f"{parsed.scheme}://{parsed.netloc}/" if parsed.scheme and parsed.netloc else ""
     headers = {
@@ -53,10 +51,11 @@ def build_request_headers(url: str) -> dict[str, str]:
 
 
 def sha256_file(path: Path) -> str:
-    """@brief Compute the lowercase hexadecimal SHA-256 digest of a file using 1 MiB streaming chunks.
-    @param path Filesystem path to the file to hash.
-    @return Hexadecimal SHA-256 digest string.
-    """
+    '''
+    @brief Compute the lowercase hex SHA-256 digest of a file in 1 MiB chunks.
+    @param path File path to hash.
+    @return Lowercase SHA-256 hex digest.
+    '''
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
@@ -65,10 +64,11 @@ def sha256_file(path: Path) -> str:
 
 
 def get_source_urls(src: dict) -> list[str]:
-    """@brief Return ordered list of primary and fallback mirror URLs for a manifest source entry.
+    '''
+    @brief Return ordered primary and fallback mirror URLs for a manifest source entry.
     @param src Parsed TOML source table from manifest.toml.
-    @return Non-empty deduplicated list of candidate download URLs.
-    """
+    @return Deduplicated list of candidate download URLs.
+    '''
     urls: list[str] = []
     if isinstance(src.get("urls"), list):
         for u in src["urls"]:
@@ -89,16 +89,17 @@ def download_file(
     backoff_base: float = 1.5,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> None:
-    """@brief Atomically download a remote PDF to a .part staging file with 429/5xx exponential backoff, verify %PDF- magic bytes, and rename.
-    @param url Upstream public-domain government PDF or archive mirror URL.
+    '''
+    @brief Atomically download a PDF to a .part file with 429/5xx backoff, verify %PDF- bytes, and rename.
+    @param url Upstream government PDF or mirror URL.
     @param dest Destination cache file path.
-    @param timeout Network socket timeout in seconds.
-    @param opener Optional injectable HTTP opener for unit testing.
-    @param max_retries Maximum retry count on HTTP 429/5xx transient failures (default: 2).
+    @param timeout Per-request socket timeout in seconds.
+    @param opener Optional injectable HTTP opener for unit tests.
+    @param max_retries Retry count for transient 429/5xx responses.
     @param backoff_base Base delay in seconds for exponential backoff.
-    @param sleep_fn Sleep callable (injectable for deterministic unit tests).
-    @throws ValueError If the downloaded payload lacks a valid %PDF- magic header.
-    """
+    @param sleep_fn Sleep callable (injectable for tests).
+    @throws ValueError If the response body does not start with %PDF-.
+    '''
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     open_fn = opener or (lambda r, t: urllib.request.urlopen(r, timeout=t))
@@ -144,15 +145,16 @@ def fetch_with_mirrors(
     timeout: int = 45,
     opener: Callable[[urllib.request.Request, int], object] | None = None,
 ) -> tuple[str, list[str]]:
-    """@brief Attempt each URL in ordered fallback list until a verified %PDF- payload is downloaded.
-    @param src_id Logical source ID for logging.
-    @param urls Ordered candidate URLs (primary gov URL followed by mirrors).
-    @param dest Destination cache file path.
-    @param timeout Socket timeout per URL in seconds.
-    @param opener Optional injectable HTTP opener for testing.
-    @return Tuple of (winning_url, list_of_errors_from_earlier_mirrors).
-    @throws RuntimeError If all mirrors fail.
-    """
+    '''
+    @brief Try each URL in order until one yields a verified %PDF- file.
+    @param src_id Manifest source identifier for logging.
+    @param urls Ordered primary and fallback mirror URLs.
+    @param dest Destination cache path.
+    @param timeout Socket timeout per mirror in seconds.
+    @param opener Optional injectable HTTP opener for tests.
+    @return Tuple of (winning_url, list_of_prior_mirror_errors).
+    @throws RuntimeError If every mirror fails.
+    '''
     errors: list[str] = []
     for idx, url in enumerate(urls, start=1):
         try:
@@ -167,10 +169,11 @@ def fetch_with_mirrors(
 
 
 def update_manifest_hashes(manifest_path: Path, hashes: dict[str, str]) -> None:
-    """@brief Fill in sha256 entries in manifest.toml while preserving comments and structure.
+    '''
+    @brief Write computed sha256 digests back into manifest.toml without stripping comments.
     @param manifest_path Path to manifest.toml.
-    @param hashes Mapping of source id -> lowercase hex SHA-256 digest.
-    """
+    @param hashes Mapping of source id to lowercase SHA-256 hex digest.
+    '''
     lines = manifest_path.read_text(encoding="utf-8").splitlines(keepends=True)
     current_id: str | None = None
     updated = 0
@@ -188,7 +191,10 @@ def update_manifest_hashes(manifest_path: Path, hashes: dict[str, str]) -> None:
 
 
 def main() -> int:
-    """@brief CLI entrypoint for fetching and verifying public-domain manuals from manifest.toml."""
+    '''
+    @brief CLI entrypoint for fetching and verifying public-domain manuals listed in manifest.toml.
+    @return Process exit code (0 on success).
+    '''
     parser = argparse.ArgumentParser(description="Fetch & verify public-domain manuals from manifest.toml")
     parser.add_argument("--manifest", type=Path, default=Path("manifest.toml"))
     parser.add_argument("--cache-dir", type=Path, default=Path("build/cache/pdfs"))
