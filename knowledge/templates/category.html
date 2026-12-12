@@ -22,7 +22,7 @@
     <ul class="card-links">
       <li><a href="{{ root_prefix }}manuals/{{ doc.id }}.html">Read HTML5 Document &rarr;</a></li>
       {% if doc.pdf_href %}
-      <li><a href="{{ doc.pdf_href }}">Original Government PDF (Tier-1 Field Pack)</a></li>
+      <li><a href="#tier1-pdf" data-tier1-pdf="{{ doc.pdf_href }}">Original Government PDF (Tier-1 Field Pack)</a></li>
       {% endif %}
     </ul>
   </article>
