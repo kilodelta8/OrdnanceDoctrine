@@ -56,5 +56,6 @@
   </footer>
 
   <script src="{{ root_prefix }}static/js/ics-forms.js" defer></script>
+<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){a.setAttribute("href", a.getAttribute("data-tier1-pdf"));});</script>
 </body>
 </html>

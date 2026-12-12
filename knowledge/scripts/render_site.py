@@ -284,6 +284,7 @@ class SiteRenderer:
     OrdnanceOS Offline Knowledge Base ({html.escape(ctx["version"])}) · Baked Tier-0 RootFS Doctrine Core · Full-Text Indexed via Xapian / Kiwix
   </footer>
   <script src="{rp}static/js/ics-forms.js" defer></script>
+<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){a.setAttribute("href", a.getAttribute("data-tier1-pdf"));});</script>
 </body>
 </html>
 """
@@ -352,7 +353,7 @@ class SiteRenderer:
             cards = []
             for doc in ctx["docs"]:
                 pdf_li = (
-                    f'<li><a href="{doc["pdf_href"]}">Original Government PDF (Tier-1 Field Pack)</a></li>'
+                    f'<li><a href="#tier1-pdf" data-tier1-pdf="{doc["pdf_href"]}">Original Government PDF (Tier-1 Field Pack)</a></li>'
                     if doc.get("pdf_href")
                     else ""
                 )
@@ -386,7 +387,7 @@ class SiteRenderer:
             rel_html = ""
             if ctx.get("related_pdfs"):
                 rel_items = "".join(
-                    f'<li><a href="{p["href"]}">{html.escape(p["short_code"])} (PDF)</a></li>'
+                    f'<li><a href="#tier1-pdf" data-tier1-pdf="{p["href"]}">{html.escape(p["short_code"])} (PDF)</a></li>'
                     for p in ctx["related_pdfs"]
                 )
                 rel_html = f'<hr><h2>Tier-1 Archival PDFs</h2><ul class="toc-list">{rel_items}</ul>'
@@ -401,7 +402,7 @@ class SiteRenderer:
                 pdf_box = (
                     f'<div class="pdf-crosslink-box"><div><strong>Original Government PDF Archive (Tier-1 Field Pack)</strong><br>'
                     f'<span class="card-desc">Requires <code>ordnance-doctrine-pdfs.zim</code> mounted in <code>/data/kiwix/field/</code>.</span></div>'
-                    f'<a class="btn btn-primary" href="{doc["pdf_href"]}">Open Original PDF ({html.escape(doc["pdf_filename"])})</a></div>'
+                    f'<a class="btn btn-primary" href="#tier1-pdf" data-tier1-pdf="{doc["pdf_href"]}">Open Original PDF ({html.escape(doc["pdf_filename"])})</a></div>'
                 )
             body = f"""<p><a href="{rp}index.html">&larr; Dashboard</a> &middot;
               <a href="{rp}categories/{doc["category"]}.html">{html.escape(ctx["category_title"])}</a></p>
@@ -470,6 +471,7 @@ def build_pdfs_zim_tree(manifest: dict, cache_dir: Path, html_pdfs_dir: Path, st
       <tbody>{"".join(rows) if rows else '<tr><td colspan="4">No PDFs cached in this build (run make fetch build-pdfs).</td></tr>'}</tbody>
     </table>
   </main>
+<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){a.setAttribute("href", a.getAttribute("data-tier1-pdf"));});</script>
 </body>
 </html>
 """

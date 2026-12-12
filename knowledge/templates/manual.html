@@ -31,7 +31,7 @@
     <h2>Tier-1 Archival PDFs</h2>
     <ul class="toc-list">
       {% for pdf in related_pdfs %}
-      <li><a href="{{ pdf.href }}">{{ pdf.short_code }} (PDF)</a></li>
+      <li><a href="#tier1-pdf" data-tier1-pdf="{{ pdf.href }}">{{ pdf.short_code }} (PDF)</a></li>
       {% endfor %}
     </ul>
     {% endif %}
@@ -58,7 +58,7 @@
         <strong>Original Government PDF Archive (Tier-1 Field Pack)</strong><br>
         <span class="card-desc">Requires <code>ordnance-doctrine-pdfs.zim</code> mounted in <code>/data/kiwix/field/</code>.</span>
       </div>
-      <a class="btn btn-primary" href="{{ doc.pdf_href }}">Open Original PDF ({{ doc.pdf_filename }})</a>
+      <a class="btn btn-primary" href="#tier1-pdf" data-tier1-pdf="{{ doc.pdf_href }}">Open Original PDF ({{ doc.pdf_filename }})</a>
     </div>
     {% endif %}
   </article>
