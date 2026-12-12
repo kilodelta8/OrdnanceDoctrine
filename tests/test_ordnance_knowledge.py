@@ -250,6 +250,16 @@ class TestRenderedKnowledgeSite(unittest.TestCase):
         for term in ("ICS 205", "AUXCOMM", "DSCA", "MGRS", "tourniquet"):
             self.assertIn(term.lower(), joined.lower(), f"Missing mandatory search term: {term}")
 
+        # Verify redirects.tsv uses zimwriterfs 3-column TSV (url\ttitle\ttarget_url) with valid targets
+        redirects_path = REPO_ROOT / "knowledge" / "build" / "redirects.tsv"
+        self.assertTrue(redirects_path.is_file())
+        lines = [ln for ln in redirects_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertGreaterEqual(len(lines), 10)
+        for ln in lines:
+            cols = ln.split("\t")
+            self.assertEqual(len(cols), 3, f"Expected 3-column TSV row for zimwriterfs, got: {ln!r}")
+            self.assertTrue((html_core / cols[2]).is_file(), f"Redirect target missing in html_core: {cols[2]}")
+
 
 class TestBrandingAssetsAndDesktopEntry(unittest.TestCase):
     @staticmethod
@@ -330,8 +340,12 @@ class TestZimMetadataAndMirrorFetcher(unittest.TestCase):
         meta = manifest["metadata"]
         self.assertLessEqual(len(meta["title"]), 30, meta["title"])
         self.assertLessEqual(len(meta["description"]), 80, meta["description"])
+        self.assertGreaterEqual(len(meta["long_description"]), len(meta["description"]))
+        self.assertLessEqual(len(meta["long_description"]), 4000)
         self.assertLessEqual(len(meta["pdfs_title"]), 30, meta["pdfs_title"])
         self.assertLessEqual(len(meta["pdfs_description"]), 80, meta["pdfs_description"])
+        self.assertGreaterEqual(len(meta["pdfs_long_description"]), len(meta["pdfs_description"]))
+        self.assertLessEqual(len(meta["pdfs_long_description"]), 4000)
 
         sources = manifest["sources"]
         self.assertEqual(len(sources), 19)

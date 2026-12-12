@@ -689,18 +689,18 @@ def main() -> int:
         )
         (args.html_core_dir / "manuals" / f"{doc['id']}.html").write_text(page_html, encoding="utf-8")
 
-    # 5. redirects.tsv for zimwriterfs --redirects (namespace\tsource\ttitle\ttarget)
+    # 5. redirects.tsv for zimwriterfs --redirects (exact 3-column TSV: url\ttitle\ttarget_url)
     redirects = [
-        ("A", "ics205", "ICS 205 Radio Communications Plan", "ics-forms.html"),
-        ("A", "ics213", "ICS 213 General Message", "ics-forms.html"),
-        ("A", "ics214", "ICS 214 Activity Log", "ics-forms.html"),
-        ("A", "ics309", "ICS 309 Communications Log", "ics-forms.html"),
-        ("A", "ics", "NIMS / ICS Quick Reference", "manuals/ics-quick-ref.html"),
-        ("A", "auxcomm", "AUXCOMM Field Operations Guide Checklist", "manuals/auxcomm-fog-checklist.html"),
-        ("A", "dsca", "DSCA & State Defense Force Reference", "manuals/dsca-state-guard.html"),
-        ("A", "hf", "HF / CW / EAM & Time Standard Charts", "manuals/hf-cw-eam-charts.html"),
-        ("A", "march", "Field Trauma MARCH & Survival Priorities", "manuals/field-trauma-survival.html"),
-        ("A", "mgrs", "MGRS Land Navigation Quick Reference", "manuals/field-trauma-survival.html"),
+        ("ics205", "ICS 205 Radio Communications Plan", "ics-forms.html"),
+        ("ics213", "ICS 213 General Message", "ics-forms.html"),
+        ("ics214", "ICS 214 Activity Log", "ics-forms.html"),
+        ("ics309", "ICS 309 Communications Log", "ics-forms.html"),
+        ("ics", "NIMS / ICS Quick Reference", "manuals/ics-quick-ref.html"),
+        ("auxcomm", "AUXCOMM Field Operations Guide Checklist", "manuals/auxcomm-fog-checklist.html"),
+        ("dsca", "DSCA & State Defense Force Reference", "manuals/dsca-state-guard.html"),
+        ("hf", "HF / CW / EAM & Time Standard Charts", "manuals/hf-cw-eam-charts.html"),
+        ("march", "Field Trauma MARCH & Survival Priorities", "manuals/field-trauma-survival.html"),
+        ("mgrs", "MGRS Land Navigation Quick Reference", "manuals/field-trauma-survival.html"),
     ]
     redirects_path = args.html_core_dir.parent / "redirects.tsv"
     redirects_path.write_text(

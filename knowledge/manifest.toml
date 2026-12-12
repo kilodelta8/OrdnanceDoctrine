@@ -17,8 +17,10 @@
 name = "ordnance-doctrine"
 title = "OrdnanceOS Field Manual"
 description = "Offline NIMS/ICS, AUXCOMM, DSCA, Signal, Land Nav, and Survival Reference."
+long_description = "Air-gapped Tier-0 doctrine archive for OrdnanceOS with full-text-indexed NIMS/ICS, AUXCOMM, DSCA, Signal, Land Navigation, Field Trauma, Survival manuals, and fillable ICS forms."
 pdfs_title = "OrdnanceOS Doctrine PDFs"
 pdfs_description = "Archival public-domain FEMA, CISA, and US Army civil defense reference PDFs."
+pdfs_long_description = "Unaltered public-domain FEMA, CISA, US Army, and statutory reference PDFs packaged for Tier-1 OrdnanceOS field storage and cross-linked from the Tier-0 core manual."
 publisher = "OrdnanceOS Project (kilodelta8)"
 creator = "OrdnanceOS Knowledge Pipeline"
 language = "eng"
@@ -406,9 +408,9 @@ category = "survival"
 agency = "U.S. Army"
 publication_date = "2002-05"
 urls = [
+  "https://upload.wikimedia.org/wikipedia/commons/7/70/FM_3-05.70_%28FM_21-76%29_Survival_-_May_2002.pdf",
+  "https://archive.org/download/fm-3-05.70-survival-2002/FM%203-05.70%20Survival%20%202002.pdf",
   "https://irp.fas.org/doddir/army/fm3-05-70.pdf",
-  "https://upload.wikimedia.org/wikipedia/commons/3/34/FM_3-05.70_%28FM_21-76%29_Survival_-_May_2002.pdf",
-  "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/fm3_05x70.pdf",
 ]
 filename = "fm-3-05-70-survival.pdf"
 sha256 = ""

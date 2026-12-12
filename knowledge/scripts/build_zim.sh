@@ -48,11 +48,19 @@ if mode == "core":
     prefix = m.get("core_zim_prefix", "ordnance-doctrine-core")
     title = m.get("title", "OrdnanceOS Field Manual")
     desc = m.get("description", "Offline NIMS/ICS, AUXCOMM, DSCA, Signal, Land Nav, and Survival Reference.")
+    long_desc = m.get(
+        "long_description",
+        "Air-gapped Tier-0 doctrine archive for OrdnanceOS with full-text-indexed NIMS/ICS, AUXCOMM, DSCA, Signal, Land Navigation, Field Trauma, Survival manuals, and fillable ICS forms.",
+    )
     name = f"{m.get('name', 'ordnance-doctrine')}-core"
 elif mode == "pdfs":
     prefix = m.get("pdfs_zim_prefix", "ordnance-doctrine-pdfs")
     title = m.get("pdfs_title", "OrdnanceOS Doctrine PDFs")
     desc = m.get("pdfs_description", "Archival public-domain FEMA, CISA, and US Army civil defense reference PDFs.")
+    long_desc = m.get(
+        "pdfs_long_description",
+        "Unaltered public-domain FEMA, CISA, US Army, and statutory reference PDFs packaged for Tier-1 OrdnanceOS field storage and cross-linked from the Tier-0 core manual.",
+    )
     name = f"{m.get('name', 'ordnance-doctrine')}-pdfs"
 else:
     raise SystemExit(f"Unsupported mode: {mode}")
@@ -65,6 +73,7 @@ print(desc)
 print(m.get("creator", "OrdnanceOS"))
 print(m.get("publisher", "OrdnanceOS"))
 print(name)
+print(long_desc)
 PY
 )
 
@@ -76,9 +85,10 @@ DESCRIPTION="${META[4]}"
 CREATOR="${META[5]}"
 PUBLISHER="${META[6]}"
 ZIM_NAME="${META[7]}"
+LONG_DESCRIPTION="${META[8]}"
 
-# Enforce strict OpenZIM / libzim 9 metadata limits before invoking zimwriterfs
-# (--title <= 30 chars, --description <= 80 chars)
+# Enforce strict OpenZIM / libzim 9 metadata limits before invoking zimwriterfs:
+#   --title <= 30 chars, --description <= 80 chars, --longDescription >= len(description) and <= 4000 chars
 if [[ "${#TITLE}" -gt 30 ]]; then
   echo "[build_zim] ERROR: ZIM --title exceeds OpenZIM 30-char limit (${#TITLE} chars): '${TITLE}'" >&2
   exit 1
@@ -87,7 +97,11 @@ if [[ "${#DESCRIPTION}" -gt 80 ]]; then
   echo "[build_zim] ERROR: ZIM --description exceeds OpenZIM 80-char limit (${#DESCRIPTION} chars): '${DESCRIPTION}'" >&2
   exit 1
 fi
-echo "[build_zim] Metadata validated: title=${#TITLE}/30 chars, description=${#DESCRIPTION}/80 chars."
+if [[ "${#LONG_DESCRIPTION}" -lt "${#DESCRIPTION}" || "${#LONG_DESCRIPTION}" -gt 4000 ]]; then
+  echo "[build_zim] ERROR: ZIM --longDescription must be between ${#DESCRIPTION} and 4000 chars (got ${#LONG_DESCRIPTION})" >&2
+  exit 1
+fi
+echo "[build_zim] Metadata validated: title=${#TITLE}/30, description=${#DESCRIPTION}/80, longDescription=${#LONG_DESCRIPTION}/4000."
 
 OUT_ZIM="${DIST_DIR}/${PREFIX}_${VERSION}.zim"
 LINK_ZIM="${DIST_DIR}/${PREFIX}.zim"
@@ -100,6 +114,9 @@ if ! zimwriterfs --help 2>&1 | grep -q -- '--favicon'; then
 fi
 
 EXTRA_ARGS=()
+if zimwriterfs --help 2>&1 | grep -q -- '--longDescription'; then
+  EXTRA_ARGS+=(--longDescription="${LONG_DESCRIPTION}")
+fi
 if [[ "${MODE}" == "core" ]]; then
   EXTRA_ARGS+=(--withFullTextIndex)
   if [[ -f "${REDIRECTS_TSV}" ]]; then
