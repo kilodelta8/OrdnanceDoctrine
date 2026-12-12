@@ -284,7 +284,7 @@ class SiteRenderer:
     OrdnanceOS Offline Knowledge Base ({html.escape(ctx["version"])}) · Baked Tier-0 RootFS Doctrine Core · Full-Text Indexed via Xapian / Kiwix
   </footer>
   <script src="{rp}static/js/ics-forms.js" defer></script>
-<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){a.setAttribute("href", a.getAttribute("data-tier1-pdf"));});</script>
+<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){{a.setAttribute("href", a.getAttribute("data-tier1-pdf"));}});</script>
 </body>
 </html>
 """
@@ -471,7 +471,7 @@ def build_pdfs_zim_tree(manifest: dict, cache_dir: Path, html_pdfs_dir: Path, st
       <tbody>{"".join(rows) if rows else '<tr><td colspan="4">No PDFs cached in this build (run make fetch build-pdfs).</td></tr>'}</tbody>
     </table>
   </main>
-<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){a.setAttribute("href", a.getAttribute("data-tier1-pdf"));});</script>
+<script>document.querySelectorAll("a[data-tier1-pdf]").forEach(function(a){{a.setAttribute("href", a.getAttribute("data-tier1-pdf"));}});</script>
 </body>
 </html>
 """
