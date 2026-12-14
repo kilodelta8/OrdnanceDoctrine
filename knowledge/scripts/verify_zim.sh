@@ -72,7 +72,7 @@ fi
 QUERIES=("ICS 205" "AUXCOMM" "DSCA" "MGRS" "tourniquet")
 for q in "${QUERIES[@]}"; do
   HITS="$(zimsearch "${CORE_ZIM}" "${q}" 2>&1 || true)"
-  MATCH_COUNT="$(printf '%s\n' "${HITS}" | grep -cE '(^[0-9]+:|manuals/|ics-forms\.html|categories/|index\.html)' || true)"
+  MATCH_COUNT="$(printf '%s\n' "${HITS}" | grep -cE '^article [0-9]+' || true)"
   if [[ "${MATCH_COUNT}" -lt 1 ]]; then
     echo "[verify] FAIL: zimsearch returned 0 hits for query: '${q}'" >&2
     echo "${HITS}" >&2
