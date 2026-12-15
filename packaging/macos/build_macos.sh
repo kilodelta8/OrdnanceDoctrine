@@ -203,9 +203,7 @@ bundle_dylibs() {
 
 if command -v dylibbundler >/dev/null 2>&1; then
   echo "[build_macos] Bundling dylibs with dylibbundler..."
-  if command -v dylibbundler >/dev/null 2>&1; then
-    dylibbundler -od -b \
-  fi
+  dylibbundler -od -b \
     -x "${BIN_DIR}/kiwix-serve" \
     -x "${BIN_DIR}/kiwix-manage" \
     -d "${FRAMEWORKS_DIR}" \

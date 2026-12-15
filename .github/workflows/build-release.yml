@@ -94,6 +94,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            build-essential \
             debhelper \
             dpkg-dev \
             desktop-file-utils \
@@ -174,7 +175,17 @@ jobs:
 
       - name: Install kiwix-tools and dylibbundler via Homebrew
         run: |
-          brew install kiwix-tools dylibbundler
+          mkdir -p /tmp/kiwix-tools/arm64 /tmp/kiwix-tools/x86_64 /tmp/kiwix-tools/bin
+          BASE_URL="https://download.kiwix.org/release/kiwix-tools"
+          ARM_TAR=$(curl -fsSL "${BASE_URL}/" | grep -oE 'kiwix-tools_macos-arm64-[0-9.]+\.tar\.gz' | sort -V | tail -n 1)
+          X64_TAR=$(curl -fsSL "${BASE_URL}/" | grep -oE 'kiwix-tools_macos-x86_64-[0-9.]+\.tar\.gz' | sort -V | tail -n 1)
+          curl -fsSL "${BASE_URL}/${ARM_TAR}" | tar -xz --strip-components=1 -C /tmp/kiwix-tools/arm64
+          curl -fsSL "${BASE_URL}/${X64_TAR}" | tar -xz --strip-components=1 -C /tmp/kiwix-tools/x86_64
+          for bin in kiwix-serve kiwix-manage; do
+            lipo -create "/tmp/kiwix-tools/arm64/${bin}" "/tmp/kiwix-tools/x86_64/${bin}" -output "/tmp/kiwix-tools/bin/${bin}"
+            chmod +x "/tmp/kiwix-tools/bin/${bin}"
+          done
+          echo "/tmp/kiwix-tools/bin" >> "$GITHUB_PATH"
 
       - name: Build Ordnance Knowledge.app, tarball, and DMG
         run: |
