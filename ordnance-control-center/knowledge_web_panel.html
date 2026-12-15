@@ -113,7 +113,7 @@
       var btnReindex = document.getElementById("btn-reindex");
       var statusEl = document.getElementById("reindex-status");
       btnReindex.addEventListener("click", function () {
-        statusEl.textContent = "Invoking OrdnanceBus knowledge.reindex (/usr/local/bin/ordnance-kiwix-reindex)...";
+        statusEl.textContent = "Invoking OrdnanceBus knowledge.reindex (/usr/bin/ordnance-kiwix-reindex)...";
         fetch("/api/knowledge/reindex", { method: "POST" })
           .then(function (r) { return r.json(); })
           .then(function (data) { statusEl.textContent = data.message || "Reindex complete."; })

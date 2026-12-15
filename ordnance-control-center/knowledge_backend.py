@@ -98,7 +98,7 @@ class KnowledgeInventoryService:
         self.tier2_dir = tier2_dir or Path(os.environ.get("ORDNANCE_TIER2_DIR", "/data/kiwix/base"))
         self.usb_dir = usb_dir or Path(os.environ.get("ORDNANCE_USB_DIR", "/media/ordnance-usb/zims"))
         self.reindex_bin = reindex_bin or os.environ.get(
-            "ORDNANCE_REINDEX_BIN", "/usr/local/bin/ordnance-kiwix-reindex"
+            "ORDNANCE_REINDEX_BIN", "/usr/bin/ordnance-kiwix-reindex"
         )
         self.kiwix_base_url = kiwix_base_url.rstrip("/")
 

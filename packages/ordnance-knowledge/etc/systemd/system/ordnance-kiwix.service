@@ -38,7 +38,7 @@ ReadOnlyPaths=/usr/share/ordnance/zims -/data/kiwix -/media/ordnance-usb
 ReadWritePaths=/run/ordnance-kiwix
 
 # Atomically build /run/ordnance-kiwix/library.xml in tmpfs prior to start
-ExecStartPre=/usr/local/bin/ordnance-kiwix-reindex --no-signal
+ExecStartPre=/usr/bin/ordnance-kiwix-reindex --no-signal
 
 # Bind strictly to loopback with --blockexternal (LAN access mediated by nginx + EMCON)
 ExecStart=/usr/bin/kiwix-serve \
@@ -50,7 +50,7 @@ ExecStart=/usr/bin/kiwix-serve \
   --library /run/ordnance-kiwix/library.xml
 
 # Reload rebuilds tmpfs library.xml atomically and signals kiwix-serve
-ExecReload=/usr/local/bin/ordnance-kiwix-reindex --no-signal
+ExecReload=/usr/bin/ordnance-kiwix-reindex --no-signal
 ExecReload=/bin/kill -HUP $MAINPID
 
 Restart=on-failure

@@ -219,7 +219,7 @@ class TestAtomicReindexResilience(unittest.TestCase):
                 }
             )
             res = subprocess.run(
-                [str(REPO_ROOT / "packages/ordnance-knowledge/usr/local/bin/ordnance-kiwix-reindex"), "--no-signal"],
+                [str(REPO_ROOT / "packages/ordnance-knowledge/usr/bin/ordnance-kiwix-reindex"), "--no-signal"],
                 env=env,
                 capture_output=True,
                 text=True,

@@ -30,7 +30,7 @@ DEFAULT_TIER0_DIR = Path(os.environ.get("ORDNANCE_TIER0_DIR", "/usr/share/ordnan
 DEFAULT_TIER1_DIR = Path(os.environ.get("ORDNANCE_TIER1_DIR", "/data/kiwix/field"))
 DEFAULT_TIER2_DIR = Path(os.environ.get("ORDNANCE_TIER2_DIR", "/data/kiwix/base"))
 DEFAULT_USB_DIR = Path(os.environ.get("ORDNANCE_USB_DIR", "/media/ordnance-usb/zims"))
-DEFAULT_REINDEX_BIN = os.environ.get("ORDNANCE_REINDEX_BIN", "/usr/local/bin/ordnance-kiwix-reindex")
+DEFAULT_REINDEX_BIN = os.environ.get("ORDNANCE_REINDEX_BIN", "/usr/bin/ordnance-kiwix-reindex")
 
 
 def sha256_file(path: Path) -> str:

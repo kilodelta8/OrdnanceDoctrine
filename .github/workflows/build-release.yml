@@ -128,14 +128,14 @@ jobs:
           ORDNANCE_USB_DIR="${TMP_ROOT}/missing/usb" \
           ORDNANCE_RUN_DIR="${TMP_ROOT}/run" \
           ORDNANCE_LIBRARY_XML="${TMP_ROOT}/run/library.xml" \
-          packages/ordnance-knowledge/usr/local/bin/ordnance-kiwix-reindex --no-signal
+          packages/ordnance-knowledge/usr/bin/ordnance-kiwix-reindex --no-signal
           xmllint --noout "${TMP_ROOT}/run/library.xml"
           grep -q "ordnance-doctrine-core.zim" "${TMP_ROOT}/run/library.xml"
           rm -rf "${TMP_ROOT}"
 
           sudo install -d -m 0755 /usr/share/ordnance/zims /usr/share/ordnance/static /run/ordnance /run/ordnance-kiwix
-          sudo cp packages/ordnance-knowledge/usr/local/bin/ordnance-kiwix-reindex /usr/local/bin/
-          sudo chmod 0755 /usr/local/bin/ordnance-kiwix-reindex
+          sudo cp packages/ordnance-knowledge/usr/bin/ordnance-kiwix-reindex /usr/local/bin/
+          sudo chmod 0755 /usr/bin/ordnance-kiwix-reindex
           sudo cp packages/ordnance-knowledge/usr/share/ordnance/static/redlight.css /usr/share/ordnance/static/
           sudo cp packages/ordnance-knowledge/usr/share/ordnance/static/ordnance-knowledge-logo.png /usr/share/ordnance/static/
           printf '# Default EMCON-NORMAL\n' | sudo tee /run/ordnance/emcon-wiki.conf >/dev/null

@@ -42,7 +42,7 @@
   - **Tier 2 (Base Archive):** `/data/kiwix/base/*.zim` (`wikipedia_en_all_maxi`, `wikivoyage_en_all`, StackExchange, Project Gutenberg).
   - **Removable USB Media:** `/media/ordnance-usb/zims/*.zim` auto-indexed via `udev` + `systemd`.
   - **Project NOMAD Coexistence:** Shares `/data/kiwix/` via read-only bind-mount with canonical-path deduplication — see [docs/project-nomad-coexistence.md](docs/project-nomad-coexistence.md).
-- **Atomic `tmpfs` Library:** `/run/ordnance-kiwix/library.xml` is never written to persistent flash; [ordnance-kiwix-reindex](packages/ordnance-knowledge/usr/local/bin/ordnance-kiwix-reindex) validates with `xmllint --noout` before atomic swap.
+- **Atomic `tmpfs` Library:** `/run/ordnance-kiwix/library.xml` is never written to persistent flash; [ordnance-kiwix-reindex](packages/ordnance-knowledge/usr/bin/ordnance-kiwix-reindex) validates with `xmllint --noout` before atomic swap.
 - **EMCON & Universal Red-Light Night Vision:** `kiwix-serve` runs with `--blockexternal` strictly on `127.0.0.1:8088`. [wiki.ordnance.local.conf](packages/ordnance-knowledge/etc/nginx/sites-available/wiki.ordnance.local.conf) proxies LAN `http://wiki.ordnance.local` (`10.88.0.1:80`) with `OrdnanceBus` ([ordnanced/](ordnanced/include/ordnance/knowledge_handler.hpp)) hooks that block LAN under `EMCON-SILENT` while keeping loopback live and inject [redlight.css](packages/ordnance-knowledge/usr/share/ordnance/static/redlight.css) via `sub_filter` across **all** ZIMs (including stock Wikipedia and WikiMed).
 - **OPSEC Separation:** Public-domain ZIMs contain zero operator PII or unit frequencies; operator configs and exported ICS-205/213 JSON files remain strictly in LUKS2-encrypted `/data/ordnance-local/`.
 
