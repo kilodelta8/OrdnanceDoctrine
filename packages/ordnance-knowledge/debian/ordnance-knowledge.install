@@ -1,4 +1,4 @@
-usr/bin/ordnance-kiwix-reindex usr/local/bin
+usr/bin/ordnance-kiwix-reindex usr/bin
 usr/share/applications/ordnance-knowledge.desktop usr/share/applications
 usr/share/icons/hicolor/16x16/apps/ordnance-knowledge.png usr/share/icons/hicolor/16x16/apps
 usr/share/icons/hicolor/24x24/apps/ordnance-knowledge.png usr/share/icons/hicolor/24x24/apps
