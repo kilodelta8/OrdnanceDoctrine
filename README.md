@@ -29,6 +29,17 @@
 
 ---
 
+> **⚠️ UNDER DEVELOPMENT — USE / INSTALL AT YOUR OWN RISK**
+> This software is actively under development. Features may be incomplete, unstable, or subject to breaking changes. Use, build, or install at your own risk.
+
+> **🔄 CHECK BACK SOON AND OFTEN**
+> Updates, fixes, and new features are regularly being pushed to new versions and Git release tags. Check back frequently for the latest releases.
+
+> **🧪 LOOKING FOR TESTERS**
+> We are actively looking for community testers to help break, verify, and improve the Ordnance Ecosystem. If you'd like to contribute test reports, explore the projects here:
+> - **OrdnanceOS:** [https://kilodelta8.github.io/OrdnanceOS/](https://kilodelta8.github.io/OrdnanceOS/) (Source: [github.com/kilodelta8/OrdnanceOS](https://github.com/kilodelta8/OrdnanceOS))
+> - **KiloCW:** [https://kilodelta8.github.io/KiloCW/](https://kilodelta8.github.io/KiloCW/) (Source: [github.com/kilodelta8/KiloCW](https://github.com/kilodelta8/KiloCW))
+
 ## Overview
 
 **Ordnance Knowledge (`ordnance-knowledge`)** is the offline-first, power-cut-safe Kiwix ZIM knowledge base and public-domain civil defense doctrine pipeline for **OrdnanceOS** (`arm64` Raspberry Pi 5 and `x86_64` Ubuntu GNOME/MATE) and standalone **macOS** field laptops.
